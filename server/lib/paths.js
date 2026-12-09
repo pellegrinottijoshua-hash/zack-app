@@ -8,9 +8,13 @@ export const TMP = path.join(ROOT, 'tmp');
 export const LIBRARY = process.env.JAYL_CRAFT_LIBRARY
   ? path.resolve(process.env.JAYL_CRAFT_LIBRARY)
   : path.join(ROOT, 'library');
-export const PY_PROJECT = path.join(ROOT, 'py');
 
 export async function ensureDirs() {
   await mkdir(TMP, { recursive: true });
   await mkdir(LIBRARY, { recursive: true });
 }
+
+/** Le generazioni di Higgsfield: un `.json` per asset e i suoi file. */
+export const GENERATI = path.join(LIBRARY, 'generati');
+/** Quali modelli si vedono nello studio. */
+export const PREFERENZE = path.join(LIBRARY, 'preferenze.json');

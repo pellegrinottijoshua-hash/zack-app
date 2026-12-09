@@ -2,6 +2,7 @@ import Fastify from 'fastify';
 import multipart from '@fastify/multipart';
 import cors from '@fastify/cors';
 import { ensureDirs } from './lib/paths.js';
+import { rotteHiggsfield } from './higgsfield/rotte.js';
 
 // Deliberately NOT `PORT`: `npm run dev` starts two processes, and any ambient
 // PORT (a preview harness, a shell export) would collide with Vite.
@@ -13,7 +14,7 @@ const PORT = Number(process.env.API_PORT || 5174);
  * Dal 2026-12-09 fa una cosa sola: tiene la chiave di Higgsfield e parla con
  * l'API al posto del browser. Lo scontorno non passa di qui, gira nel browser.
  */
-export function buildServer({ logger = true, registra } = {}) {
+export function buildServer({ logger = true, hf = {} } = {}) {
   const app = Fastify({ logger, bodyLimit: 64 * 1024 * 1024 });
 
   app.register(cors, { origin: true });
@@ -23,7 +24,7 @@ export function buildServer({ logger = true, registra } = {}) {
 
   app.get('/api/health', async () => ({ ok: true }));
 
-  if (registra) registra(app);
+  app.register(rotteHiggsfield, hf);
 
   app.setErrorHandler((err, req, reply) => {
     req.log.error(err);
