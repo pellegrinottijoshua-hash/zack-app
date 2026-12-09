@@ -1,12 +1,822 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   ZACK APP · STUDIO
+   Panna di fondo, nero d'inchiostro, oro solo dove si paga e dove si è.
+   Il pezzo che si ricorda è uno: il tasto Genera, l'ovale di Zack col prezzo.
+   ═════════════════════════════════════════════════════════════════════════ */
+
 :root {
   --fondo: #f5f0e8;
+  --carta: #fbf8f2;
   --inchiostro: #111111;
+  --grigio: #645f57;
+  --linea: #ddd4c4;
   --oro: #c4a35a;
+  --oro-testo: #7a6227;
+  --errore: #9b3b25;
+  --raggio: 12px;
+  --ui: 'Space Grotesk', system-ui, sans-serif;
+  --voce: 'Cormorant Garamond', Georgia, serif;
 }
 
-body {
+/* `html body` vince sul foglio della home, che arriva con lo scontorno. */
+html body {
   margin: 0;
   background: var(--fondo);
   color: var(--inchiostro);
-  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font: 15px/1.5 var(--ui);
+  -webkit-font-smoothing: antialiased;
+}
+
+.st *,
+.st *::before,
+.st *::after {
+  box-sizing: border-box;
+}
+
+.st :focus-visible {
+  outline: 2px solid var(--inchiostro);
+  outline-offset: 2px;
+}
+
+/* :where() a specificità zero: il reset non deve battere le classi (il tasto Genera). */
+:where(.st) :where(button, input, select, textarea) {
+  font: inherit;
+  color: inherit;
+}
+
+/* ─── testa ─────────────────────────────────────────────────────────────── */
+
+.st-testa {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  padding: 10px 32px;
+  background: var(--fondo);
+  border-bottom: 1px solid var(--linea);
+}
+
+.st-marchio img {
+  display: block;
+  height: 40px;
+  width: auto;
+}
+
+.st-schede {
+  display: flex;
+  gap: 4px;
+}
+
+.st-schede a {
+  padding: 8px 14px;
+  white-space: nowrap;
+  border-radius: 999px;
+  color: var(--grigio);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.st-schede a:hover {
+  color: var(--inchiostro);
+}
+
+.st-schede a[aria-current='page'] {
+  background: var(--inchiostro);
+  color: var(--fondo);
+}
+
+.st-contatore {
+  color: var(--oro);
+  font-size: 13px;
+}
+
+.st-schede a:not([aria-current]) .st-contatore {
+  color: var(--oro-testo);
+}
+
+.st-spesa {
+  margin: 0 0 0 auto;
+  color: var(--grigio);
+  font-size: 13px;
+}
+
+.st-spesa strong {
+  color: var(--inchiostro);
+  font-size: 15px;
+  margin-left: 6px;
+}
+
+.st-corpo {
+  padding: 32px;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+/* ─── avvisi e testi di servizio ────────────────────────────────────────── */
+
+.st-avviso {
+  margin: 0 0 28px;
+  padding: 16px 20px;
+  border-left: 3px solid var(--oro);
+  background: var(--carta);
+  max-width: 72ch;
+}
+
+.st-avviso p {
+  margin: 0 0 8px;
+}
+
+.st-avviso pre,
+.st code {
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 13px;
+}
+
+.st-avviso pre {
+  margin: 0 0 8px;
+  padding: 10px 12px;
+  background: var(--inchiostro);
+  color: var(--fondo);
+  border-radius: 8px;
+  overflow-x: auto;
+}
+
+.st-aiuto {
+  margin: 4px 0 0;
+  color: var(--grigio);
+  font-size: 13px;
+}
+
+.st-errore {
+  color: var(--errore);
+  font-size: 13px;
+  margin: 6px 0 0;
+}
+
+.st-errore::before {
+  content: '⚠ ';
+}
+
+.st-avviso.st-errore {
+  border-left-color: var(--errore);
+  font-size: 15px;
+}
+
+.st-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--inchiostro);
+  text-decoration: underline;
+  text-decoration-color: var(--oro);
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+/* Zack quando non c'è niente: parla in corsivo, come nella home. */
+.st-vuoto {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  min-height: 360px;
+  text-align: center;
+}
+
+.st-vuoto img {
+  width: auto;
+  height: 200px;
+}
+
+.st-vuoto p {
+  margin: 0;
+  max-width: 34ch;
+  font: italic 22px/1.35 var(--voce);
+  color: var(--inchiostro);
+}
+
+/* ─── Crea ──────────────────────────────────────────────────────────────── */
+
+.st-crea {
+  display: grid;
+  grid-template-columns: minmax(340px, 440px) minmax(0, 1fr);
+  gap: 48px;
+  align-items: start;
+}
+
+.st-modulo {
+  display: grid;
+  gap: 22px;
+  position: sticky;
+  top: 92px;
+  max-height: calc(100vh - 110px);
+  overflow-y: auto;
+  padding: 2px 8px 0 2px;
+}
+
+.st-scelta-modello {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.st-scelta-modello legend,
+.st-etichetta {
+  display: block;
+  margin: 0 0 8px;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.st-gruppo-modelli {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 8px;
+  align-items: start;
+}
+
+.st-gruppo-nome {
+  padding-top: 7px;
+  font-size: 13px;
+  color: var(--grigio);
+}
+
+.st-obbligo {
+  font-weight: 400;
+  color: var(--grigio);
+}
+
+.st-campo textarea,
+.st-campo input[type='text'],
+.st-campo input[type='number'],
+.st-campo select,
+.st-barra-modelli input {
+  width: 100%;
+  padding: 10px 12px;
+  background: var(--carta);
+  border: 1px solid var(--linea);
+  border-radius: 10px;
+}
+
+.st-campo textarea {
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.st-campo textarea:focus,
+.st-campo input:focus,
+.st-campo select:focus,
+.st-barra-modelli input:focus {
+  outline: none;
+  border-color: var(--inchiostro);
+}
+
+.st-json {
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 13px;
+}
+
+/* Pastiglie: radio veri, vestiti. La scelta si legge dal pieno nero, non dal colore. */
+.st-pastiglie {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.st-pastiglia input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.st-pastiglia span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border: 1px solid var(--linea);
+  border-radius: 999px;
+  background: var(--carta);
+  cursor: pointer;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.st-pastiglia span:hover {
+  border-color: var(--inchiostro);
+}
+
+.st-pastiglia input:checked + span {
+  background: var(--inchiostro);
+  border-color: var(--inchiostro);
+  color: var(--fondo);
+}
+
+.st-pastiglia input:focus-visible + span {
+  outline: 2px solid var(--inchiostro);
+  outline-offset: 2px;
+}
+
+.st-pastiglia small {
+  font-size: 12px;
+  color: var(--grigio);
+}
+
+.st-pastiglia input:checked + span small {
+  color: var(--oro);
+}
+
+.st-formato {
+  display: inline-block;
+  border: 1.5px solid currentColor;
+  border-radius: 2px;
+}
+
+.st-numero {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.st-numero input[type='number'] {
+  width: 92px;
+  flex: none;
+}
+
+.st-numero input[type='range'] {
+  flex: 1;
+  accent-color: var(--inchiostro);
+}
+
+.st-interruttore {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.st-interruttore input {
+  appearance: none;
+  flex: none;
+  width: 40px;
+  height: 22px;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--linea);
+  position: relative;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.st-interruttore input::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--carta);
+  transition: transform 0.15s;
+}
+
+.st-interruttore input:checked {
+  background: var(--inchiostro);
+}
+
+.st-interruttore input:checked::after {
+  transform: translateX(18px);
+  background: var(--oro);
+}
+
+/* Caricamenti */
+.st-zona {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  place-items: center;
+  padding: 18px;
+  border: 1.5px dashed var(--linea);
+  border-radius: var(--raggio);
+  background: var(--carta);
+  text-align: center;
+  cursor: pointer;
+}
+
+.st-zona:hover,
+.st-zona:focus-within {
+  border-color: var(--inchiostro);
+}
+
+.st-zona input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.st-caricati {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.st-caricati li {
+  position: relative;
+}
+
+.st-caricati img,
+.st-caricati video {
+  display: block;
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--linea);
+}
+
+.st-caricato-nome {
+  display: block;
+  padding: 8px 28px 8px 10px;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border: 1px solid var(--linea);
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.st-togli {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--inchiostro);
+  color: var(--fondo);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.st-avanzate summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 6px 0;
+}
+
+.st-avanzate[open] {
+  display: grid;
+  gap: 18px;
+}
+
+/* ─── il tasto Genera: l'ovale di Zack, col prezzo in oro ───────────────── */
+
+.st-invio {
+  position: sticky;
+  bottom: 0;
+  padding: 18px 6px 12px;
+  background: linear-gradient(to bottom, transparent, var(--fondo) 22%);
+}
+
+.st-genera {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+  padding: 16px 28px;
+  border: 0;
+  border-radius: 999px;
+  background: radial-gradient(120% 140% at 50% 20%, #2a2a28 0%, var(--inchiostro) 62%);
+  box-shadow:
+    0 0 0 3px var(--oro),
+    0 0 0 5px var(--fondo),
+    0 0 0 6px var(--oro),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  color: var(--fondo);
+  cursor: pointer;
+  transition: transform 0.12s;
+}
+
+.st-genera:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.st-genera:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.st-genera:disabled {
+  cursor: not-allowed;
+  background: #3b3a37;
+  box-shadow:
+    0 0 0 3px var(--linea),
+    0 0 0 5px var(--fondo),
+    0 0 0 6px var(--linea);
+  color: #b9b2a5;
+}
+
+.st-genera-parola {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.st-genera-prezzo {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--oro);
+}
+
+.st-genera:disabled .st-genera-prezzo {
+  color: inherit;
+}
+
+.st-motivo {
+  min-height: 20px;
+  margin: 12px 4px 0;
+  font-size: 13px;
+  color: var(--grigio);
+}
+
+/* ─── schede degli asset ────────────────────────────────────────────────── */
+
+.st-griglia {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 28px 20px;
+  margin-bottom: 20px;
+}
+
+.st-scheda {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+
+.st-scheda-media,
+.st-scheda-vuota {
+  border-radius: var(--raggio);
+  overflow: hidden;
+  background: var(--carta);
+}
+
+.st-scheda-media img,
+.st-scheda-media video {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--inchiostro);
+}
+
+.st-scheda-media--tante {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+
+.st-scheda-media audio {
+  width: 100%;
+  padding: 12px;
+}
+
+.st-scheda-vuota {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--linea);
+  width: 100%;
+  padding: 16px;
+  text-align: center;
+}
+
+.st-scheda-vuota p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--grigio);
+}
+
+.st-scheda--fallito .st-scheda-vuota {
+  border-style: dashed;
+}
+
+.st-punto {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--oro);
+  animation: st-respiro 1.4s ease-in-out infinite;
+}
+
+@keyframes st-respiro {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-punto {
+    animation: none;
+  }
+  .st-genera,
+  .st-interruttore input,
+  .st-interruttore input::after {
+    transition: none;
+  }
+}
+
+.st-trascorso {
+  font-variant-numeric: tabular-nums;
+}
+
+.st-scheda-testo p {
+  margin: 0;
+}
+
+.st-scheda-modello {
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.st-scheda-modello span {
+  font-weight: 400;
+  color: var(--grigio);
+}
+
+.st-scheda-testo .st-scheda-prompt {
+  margin-top: 2px;
+  font-size: 14px;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.st-scheda-testo .st-scheda-meta {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--grigio);
+}
+
+.st-scheda-meta span {
+  color: var(--oro-testo);
+  font-weight: 500;
+}
+
+.st-azioni {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 8px;
+  font-size: 13px;
+}
+
+.st-azioni a,
+.st-azioni button {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--inchiostro);
+  text-decoration: underline;
+  text-decoration-color: var(--linea);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.st-azioni a:hover,
+.st-azioni button:hover {
+  text-decoration-color: var(--oro);
+}
+
+/* ─── Galleria ──────────────────────────────────────────────────────────── */
+
+.st-barra-galleria,
+.st-barra-modelli {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.st-barra-galleria .st-aiuto,
+.st-barra-modelli .st-aiuto {
+  margin: 0;
+}
+
+/* ─── Modelli ───────────────────────────────────────────────────────────── */
+
+.st-modelli {
+  max-width: 980px;
+}
+
+.st-barra-modelli input {
+  max-width: 320px;
+}
+
+.st-tipo h2 {
+  margin: 36px 0 8px;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.st-famiglia {
+  display: grid;
+  grid-template-columns: minmax(200px, 1fr) minmax(280px, 1.4fr);
+  gap: 24px;
+  padding: 16px 0;
+  border-top: 1px solid var(--linea);
+}
+
+.st-famiglia-testa h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.st-famiglia-testa p {
+  margin: 4px 0 0;
+  color: var(--grigio);
+  font-size: 13px;
+  max-width: 48ch;
+}
+
+.st-famiglia ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.st-famiglia li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.st-prezzo {
+  font-size: 13px;
+  color: var(--grigio);
+  text-align: right;
+}
+
+/* ─── Scontorna: il banco della home, al buio come là ───────────────────── */
+
+.st-scontorna {
+  padding: 32px;
+  border-radius: 20px;
+  background: var(--inchiostro);
+  color: var(--fondo);
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+/* ─── telefono ──────────────────────────────────────────────────────────── */
+
+@media (max-width: 900px) {
+  .st-testa {
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    padding: 10px 16px;
+  }
+  .st-schede {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+  }
+  .st-corpo {
+    padding: 20px 16px;
+  }
+  .st-crea {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  .st-modulo {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+  .st-famiglia {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .st-scontorna {
+    padding: 16px;
+  }
 }
