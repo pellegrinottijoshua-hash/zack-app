@@ -21,8 +21,7 @@ import { readFileSync } from 'node:fs';
  * quella sorgente se ne va.
  */
 const FILES = [
-  ['src/App.jsx', '../src/App.jsx'],
-  ['src/components/BatchPanel.jsx', '../src/components/BatchPanel.jsx'],
+  ['src/landing/Ritaglio.jsx', '../src/landing/Ritaglio.jsx'],
 ];
 
 for (const [nome, percorso] of FILES) {

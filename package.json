@@ -5,37 +5,26 @@
   "type": "module",
   "scripts": {
     "dev": "concurrently -n api,web -c magenta,cyan \"npm:dev:api\" \"npm:dev:web\"",
-    "dev:api": "node server/index.js",
+    "dev:api": "node --env-file-if-exists=.env.local server/index.js",
     "dev:web": "vite",
     "build": "vite build",
     "test": "JAYL_CRAFT_LIBRARY=./tmp/test-library node --test test/*.test.js",
     "postinstall": "node scripts/stage-ort.js",
     "prebuild": "node scripts/stage-ort.js",
-    "postbuild": "rm -rf dist/ort dist/models",
-    "seedance:prova": "node --env-file=.env.local scripts/higgsfield-seedance.mjs"
+    "postbuild": "rm -rf dist/ort dist/models"
   },
   "dependencies": {
     "@fastify/cors": "^11.0.1",
     "@fastify/multipart": "^9.0.3",
-    "@higgsfield/client": "^0.2.6",
-    "@neplex/vectorizer": "^0.1.0",
-    "@supabase/supabase-js": "^2.116.0",
-    "@svgedit/svgcanvas": "^7.4.2",
-    "@visioncortex/vtracer": "^1.0.0-alpha.3",
-    "archiver": "^8.0.0",
     "fastify": "^5.2.1",
-    "fflate": "^0.8.3",
     "onnxruntime-web": "^1.29.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "sharp": "^0.35.3",
-    "svgo": "^4.1.0",
-    "wasm_vtracer": "^0.2.0"
+    "sharp": "^0.35.3"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.4",
     "concurrently": "^9.1.2",
-    "vite": "^6.0.7",
-    "vite-plugin-wasm": "^3.6.0"
+    "vite": "^6.0.7"
   }
 }

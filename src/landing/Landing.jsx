@@ -2,8 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { COPY } from './copy.js';
 import HomeVideo from './HomeVideo.jsx';
 import Ritaglio from './Ritaglio.jsx';
-import CorsiaImmagine from './CorsiaImmagine.jsx';
-import CorsiaVideo from './CorsiaVideo.jsx';
 import Pocket from '../components/Pocket.jsx';
 import { usePocket } from '../hooks/usePocket.js';
 import { setLang as setLangStudio } from '../i18n/index.js';
@@ -304,11 +302,9 @@ export default function Landing() {
           Quasi vuoto, e non per gusto: il tasto è grosso perché intorno non
           c'è nient'altro. Chi arriva trascina un file prima di aver letto una
           riga; il racconto sta sotto, per chi ha già capito. */}
-      {/* ─── il banco: tre corsie (fetta 2c) ───────────────────────────
-          A sinistra lo scontorno gratis, al centro la mascotte, a destra
-          Immagine e Video. La cosa gratis e quella a pagamento sullo STESSO
-          schermo: chi arriva non deve credere a una promessa, la prova. Sul
-          telefono è una colonna sola — scontorna, poi immagine, poi video. */}
+      {/* ─── il banco: lo scontorno gratis e la mascotte ──────────────
+          Le corsie Immagine e Video sono uscite il 2026-12-09: generare ora
+          si fa nello studio, con l'API di Higgsfield. */}
       <section className="lp-primo banco">
         <div className="banco-sinistra">
           <p className="corsia-free">{c.corsie.free}</p>
@@ -328,10 +324,6 @@ export default function Landing() {
             width="720"
             height="720"
           />
-        </div>
-        <div className="banco-destra">
-          <CorsiaImmagine c={c} lang={lang} />
-          <CorsiaVideo c={c} lang={lang} />
         </div>
       </section>
 

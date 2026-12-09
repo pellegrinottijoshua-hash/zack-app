@@ -1,0 +1,12 @@
+:root {
+  --fondo: #f5f0e8;
+  --inchiostro: #111111;
+  --oro: #c4a35a;
+}
+
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--inchiostro);
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+}

@@ -431,12 +431,12 @@ test('un pizzico che ingrandisce e poi continua a spostare, nello STESSO tocco, 
   );
 });
 
-// --- Task 11: Brain e la home libera ---------------------------------------
+// --- Task 11: la home libera ------------------------------------------------
 
-test('Brain e la home libera usano LO STESSO gesto, non due copie', () => {
+test('lo scontorno usa il gesto di engine/gesti.js, non una copia', () => {
   // Due implementazioni dello stesso gesto divergono alla prima correzione,
   // ed è il motivo per cui la matematica sta in un modulo solo.
-  for (const f of ['../src/components/Brain.jsx', '../src/components/MaskBrush.jsx', '../src/landing/Ritaglio.jsx']) {
+  for (const f of ['../src/landing/Ritaglio.jsx']) {
     const src = readFileSync(new URL(f, import.meta.url), 'utf8');
     assert.match(src, /from '.*engine\/gesti\.js'/, `${f} non usa engine/gesti.js`);
   }
