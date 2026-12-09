@@ -1,0 +1,5166 @@
+{
+  "aggiornato": "2026-12-09T18:37:55.609Z",
+  "modelli": [
+    {
+      "id": "higgsfield/ai-influencer",
+      "nome": "AI Influencer",
+      "descrizione": "Create one AI influencer character sheet. Human and animal modes. $0.05 per sheet.",
+      "endpoint": "https://api.higgsfield.ai/higgsfield/ai-influencer",
+      "categoria": "image_edit, text2image",
+      "tipo": "image",
+      "schema": {
+        "type": "object",
+        "$defs": {
+          "TraitVariants": {
+            "type": "object",
+            "title": "TraitVariants",
+            "required": [
+              "version",
+              "choices"
+            ],
+            "properties": {
+              "choices": {
+                "type": "object",
+                "title": "Choices",
+                "properties": {
+                  "pr_centaur": {
+                    "enum": [
+                      "v1",
+                      "v2",
+                      "v3",
+                      "v4",
+                      "v5",
+                      "v6",
+                      "v7",
+                      "v8",
+                      "v9",
+                      "v10"
+                    ]
+                  }
+                },
+                "maxProperties": 512,
+                "additionalProperties": {
+                  "enum": [
+                    "original",
+                    "v1",
+                    "v2",
+                    "v3",
+                    "v4",
+                    "v5"
+                  ],
+                  "type": "string"
+                }
+              },
+              "version": {
+                "type": "string",
+                "const": "appearance-v2",
+                "title": "Version"
+              },
+              "animal_choices": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "maxProperties": 64,
+                    "additionalProperties": {
+                      "type": "integer",
+                      "maximum": 4,
+                      "minimum": 0
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Animal Choices",
+                "default": null
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "tier": {
+                  "enum": [
+                    "normal",
+                    "freak",
+                    "total"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "body_color": {
+                  "type": "null"
+                },
+                "pinned_species": {
+                  "type": "null"
+                },
+                "trait_variants": {
+                  "properties": {
+                    "animal_choices": {
+                      "type": "null"
+                    }
+                  }
+                },
+                "variation_index": {
+                  "const": 0
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "tier": {
+                  "not": {
+                    "const": "insects"
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "pinned_species": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        ],
+        "title": "AI Influencer input",
+        "properties": {
+          "seed": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "default": null,
+            "maximum": 1000000,
+            "minimum": 1
+          },
+          "tier": {
+            "enum": [
+              "normal",
+              "freak",
+              "total",
+              "insects",
+              "frogs",
+              "cats",
+              "dogs",
+              "capybaras",
+              "birds"
+            ],
+            "type": "string",
+            "default": "normal"
+          },
+          "brief": {
+            "type": "string",
+            "title": "",
+            "default": "",
+            "maxLength": 4000
+          },
+          "image_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri",
+            "default": null,
+            "maxLength": 2083,
+            "minLength": 1
+          },
+          "selection": {
+            "type": "object",
+            "default": {},
+            "maxProperties": 18,
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "body_color": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "pinned_species": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "trait_variants": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/TraitVariants"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "item_image_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri",
+              "maxLength": 2083,
+              "minLength": 1
+            },
+            "default": [],
+            "maxItems": 3
+          },
+          "variation_index": {
+            "type": "integer",
+            "default": 0,
+            "maximum": 2147483647,
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "prezzo": null
+    },
+    {
+      "id": "xai/grok-imagine-image-2.0",
+      "nome": "Grok Imagine 2.0",
+      "descrizione": "Generates images and makes precise edits while preserving image details and visual consistency.",
+      "endpoint": "https://api.higgsfield.ai/xai/grok-imagine-image-2.0",
+      "categoria": "image_edit, text2image",
+      "tipo": "image",
+      "schema": {
+        "type": "object",
+        "title": "Grok Imagine 2.0 Playground",
+        "required": [
+          "prompt"
+        ],
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "title": "Prompt",
+            "description": "Write your prompt here"
+          },
+          "quality": {
+            "enum": [
+              "low",
+              "medium"
+            ],
+            "type": "string",
+            "title": "Quality",
+            "default": "medium"
+          },
+          "image_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "title": "Image",
+              "format": "uri"
+            },
+            "title": "Input Images",
+            "maxItems": 10,
+            "minItems": 0
+          },
+          "resolution": {
+            "enum": [
+              "1k",
+              "2k"
+            ],
+            "type": "string",
+            "title": "Resolution",
+            "default": "1k"
+          },
+          "aspect_ratio": {
+            "enum": [
+              "auto",
+              "1:1",
+              "1:2",
+              "2:1",
+              "3:2",
+              "2:3",
+              "4:3",
+              "3:4",
+              "16:9",
+              "9:16"
+            ],
+            "type": "string",
+            "default": "auto"
+          }
+        }
+      },
+      "prezzo": null
+    },
+    {
+      "id": "ideogram/v4.0",
+      "nome": "Ideogram 4.0",
+      "descrizione": "Generates and edits images with multilingual text for posters, packaging and other graphic layouts.",
+      "endpoint": "https://api.higgsfield.ai/ideogram/v4.0",
+      "categoria": "image_edit, text2image",
+      "tipo": "image",
+      "schema": {
+        "type": "object",
+        "title": "Ideogram 4.0 Playground",
+        "required": [
+          "prompt"
+        ],
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "title": "Prompt",
+            "maxLength": 2048,
+            "minLength": 2,
+            "description": "Write your prompt here"
+          },
+          "image_url": {
+            "type": "string",
+            "title": "Input image",
+            "format": "uri"
+          },
+          "aspect_ratio": {
+            "enum": [
+              "1:1",
+              "1:2",
+              "2:1",
+              "2:3",
+              "3:2",
+              "4:5",
+              "5:4",
+              "9:16",
+              "16:9",
+              "5:8",
+              "8:5",
+              "3:4",
+              "4:3",
+              "9:22",
+              "22:9",
+              "9:23",
+              "23:9",
+              "3:8",
+              "8:3",
+              "5:12",
+              "12:5",
+              "1:3",
+              "3:1"
+            ],
+            "type": "string",
+            "title": "Aspect ratio",
+            "default": "1:1"
+          },
+          "image_weight": {
+            "type": "integer",
+            "title": "Image weight",
+            "maximum": 100,
+            "minimum": 1,
+            "description": "How strongly the output should preserve the input image."
+          },
+          "rendering_speed": {
+            "enum": [
+              "TURBO",
+              "DEFAULT",
+              "QUALITY"
+            ],
+            "type": "string",
+            "title": "Rendering speed",
+            "default": "DEFAULT"
+          }
+        },
+        "additionalProperties": false
+      },
+      "prezzo": null
+    },
+    {
+      "id": "kling-image/v4.0/edit",
+      "nome": "Kling Image 4.0",
+      "descrizione": "Edit images with Kling Image 4.0 using a prompt and up to 10 references. Adjust composition, subjects or visual style and generate one image at 2K, 4K or native 8K.",
+      "endpoint": "https://api.higgsfield.ai/kling-image/v4.0/edit",
+      "categoria": "image_edit",
+      "tipo": "image",
+      "schema": {
+        "type": "object",
+        "title": "Kling Image 4.0 Image Edit",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "required": [
+          "prompt",
+          "image_urls"
+        ],
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "title": "Prompt",
+            "pattern": "\\S",
+            "maxLength": 50000,
+            "minLength": 1
+          },
+          "image_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri",
+              "minLength": 1
+            },
+            "title": "Reference images",
+            "maxItems": 10,
+            "minItems": 1,
+            "description": "JPG/PNG, up to 30 MB, dimensions at least 300 px and aspect ratio 2:5 to 5:2. Reference as @image_1, @image_2, etc."
+          },
+          "resolution": {
+            "enum": [
+              "2k",
+              "4k",
+              "8k"
+            ],
+            "type": "string",
+            "default": "2k"
+          },
+          "aspect_ratio": {
+            "enum": [
+              "16:9",
+              "9:16",
+              "1:1",
+              "4:3",
+              "3:4",
+              "3:2",
+              "2:3",
+              "21:9",
+              "auto"
+            ],
+            "type": "string",
+            "default": "auto"
+          }
+        },
+        "additionalProperties": false
+      },
+      "prezzo": null
+    },
+    {
+      "id": "kling-image/v4.0/text-to-image",
+      "nome": "Kling Image 4.0",
+      "descrizione": "Generate detailed images from text with Kling Image 4.0. Create realistic scenes, product visuals and text-rich designs at 2K, 4K or native 8K.",
+      "endpoint": "https://api.higgsfield.ai/kling-image/v4.0/text-to-image",
+      "categoria": "text2image",
+      "tipo": "image",
+      "schema": {
+        "type": "object",
+        "title": "Kling Image 4.0 Text to Image",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "required": [
+          "prompt"
+        ],
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "title": "Prompt",
+            "pattern": "\\S",
+            "maxLength": 50000,
+            "minLength": 1
+          },
+          "resolution": {
+            "enum": [
+              "2k",
+              "4k",
+              "8k"
+            ],
+            "type": "string",
+            "default": "2k"
+          },
+          "aspect_ratio": {
+            "enum": [
+              "16:9",
+              "9:16",
+              "1:1",
+              "4:3",
+              "3:4",
+              "3:2",
+              "2:3",
+              "21:9",
+              "auto"
+            ],
+            "type": "string",
+            "default": "auto"
+          }
+        },
+        "additionalProperties": false
+      },
+      "prezzo": null
+    },
+    {
+      "id": "marketing-studio/image",
+      "nome": "Marketing Studio Image",
+      "descrizione": "Creates and edits campaign images up to 4K from text or images.",
+      "endpoint": "https://api.higgsfield.ai/marketing-studio/image",
+      "categoria": "image_edit, text2image",
+      "tipo": "image",
+      "schema": {
+        "type": "object",
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "enhance_prompt"
+              ],
+              "properties": {
+                "enhance_prompt": {
+                  "const": true
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "preset_id",
+                "image_urls"
+              ],
+              "properties": {
+                "quality": {
+                  "const": "high"
+                },
+                "image_urls": {
+                  "maxItems": 2,
+                  "minItems": 1
+                }
+              }
+            }
+          }
+        ],
+        "title": "Marketing Studio Image",
+        "required": [
+          "prompt"
+        ],
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "title": "Prompt",
+            "maxLength": 5000,
+            "minLength": 1,
+            "description": "Write your prompt here"
+          },
+          "quality": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "type": "string",
+            "default": "high"
+          },
+          "preset_id": {
+            "type": "string",
+            "title": "Preset ID",
+            "format": "uuid"
+          },
+          "image_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "title": "Image URLs",
+            "maxItems": 16,
+            "minItems": 0
+          },
+          "moderation": {
+            "enum": [
+              "auto",
+              "low"
+            ],
+            "type": "string",
+            "default": "auto"
+          },
+          "resolution": {
+            "enum": [
+              "1k",
+              "2k",
+              "4k"
+            ],
+            "type": "string",
+            "title": "Resolution",
+            "default": "2k"
+          },
+          "aspect_ratio": {
+            "enum": [
+              "auto",
+              "1:1",
+              "3:2",
+              "2:3",
+              "4:3",
+              "3:4",
+              "16:9",
+              "9:16",
+              "21:9"
+            ],
+            "type": "string",
+            "title": "Aspect Ratio",
+            "default": "auto"
+          },
+          "enhance_prompt": {
+            "type": "boolean",
+            "title": "Enhance prompt",
+            "default": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "prezzo": "Per 1M tokens: text input $5, cached text input $1.25, text output $10; image input $8, cached image input $2, image output $30. Final cost uses actual token usage and standard credit rounding. The initial charge is an estimate reconciled on completion. With enhance_prompt=true, token rates are 10% higher.\n\nPublic prices per image are examples, not fixed charges. With low quality, no reference images and prompt enhancement off, 1K is approximately $0.0126 at 21:9 or $0.0162 at auto/1:1; 2K at auto/1:1 is approximately $0.0222. These examples include a 2,048-text-token allowance; prompt content and reference images add usage. Resolution, quality and aspect ratio affect the output-token estimate."
+    },
+    {
+      "id": "alibaba/qwen-image-3/edit",
+      "nome": "Qwen Image 3",
+      "descrizione": "Edit images from an instruction and one to three ordered references with Qwen Image 3.",
+      "endpoint": "https://api.higgsfield.ai/alibaba/qwen-image-3/edit",
+      "categoria": "image_edit",
+      "tipo": "image",
+      "schema": {
+        "type": "object",
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "enable_thinking"
+              ],
+              "properties": {
+                "enable_thinking": {
+                  "const": true
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "prompt_extend"
+              ],
+              "properties": {
+                "prompt_extend": {
+                  "const": true
+                }
+              }
+            }
+          }
+        ],
+        "title": "Qwen Image 3 Edit",
+        "required": [
+          "prompt",
+          "image_urls"
+        ],
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "maximum": 2147483647,
+            "minimum": 0,
+            "description": "Optional random seed for similar, reproducible results."
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Positive prompt or editing instruction in Chinese or English. Alibaba recommends at most 4,500 tokens."
+          },
+          "image_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "maxItems": 3,
+            "minItems": 1,
+            "description": "One to three ordered public image URLs used as editing references."
+          },
+          "resolution": {
+            "enum": [
+              "1k",
+              "2k"
+            ],
+            "type": "string",
+            "default": "1k",
+            "description": "Output resolution tier. Both tiers produce PNG images."
+          },
+          "aspect_ratio": {
+            "enum": [
+              "1:1",
+              "2:3",
+              "3:2",
+              "3:4",
+              "4:3",
+              "7:9",
+              "9:7",
+              "9:16",
+              "16:9",
+              "21:9"
+            ],
+            "type": "string",
+            "default": "1:1",
+            "description": "Output aspect ratio. Exact provider-recommended dimensions are selected automatically."
+          },
+          "prompt_extend": {
+            "type": "boolean",
+            "default": true,
+            "description": "Improve the prompt before generation. Required when thinking mode is enabled."
+          },
+          "enable_thinking": {
+            "type": "boolean",
+            "default": true,
+            "description": "Use model reasoning to improve image quality. Requires prompt enhancement."
+          },
+          "negative_prompt": {
+            "type": "string",
+            "description": "Content, styles, or artifacts to avoid in the output."
+          },
+          "prompt_extend_mode": {
+            "enum": [
+              "direct"
+            ],
+            "type": "string",
+            "default": "direct",
+            "description": "Direct enhancement is available for every request; agent enhancement is text-to-image only."
+          }
+        },
+        "additionalProperties": false
+      },
+      "prezzo": null
+    },
+    {
+      "id": "alibaba/qwen-image-3/text-to-image",
+      "nome": "Qwen Image 3",
+      "descrizione": "Generates images from English or Chinese text, with enhanced prompts and resolution up to 2K.",
+      "endpoint": "https://api.higgsfield.ai/alibaba/qwen-image-3/text-to-image",
+      "categoria": "text2image",
+      "tipo": "image",
+      "schema": {
+        "type": "object",
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "enable_thinking"
+              ],
+              "properties": {
+                "enable_thinking": {
+                  "const": true
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "prompt_extend"
+              ],
+              "properties": {
+                "prompt_extend": {
+                  "const": true
+                }
+              }
+            }
+          }
+        ],
+        "title": "Qwen Image 3 Text to Image",
+        "required": [
+          "prompt"
+        ],
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "maximum": 2147483647,
+            "minimum": 0,
+            "description": "Optional random seed for similar, reproducible results."
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Positive prompt or editing instruction in Chinese or English. Alibaba recommends at most 4,500 tokens."
+          },
+          "resolution": {
+            "enum": [
+              "1k",
+              "2k"
+            ],
+            "type": "string",
+            "default": "1k",
+            "description": "Output resolution tier. Both tiers produce PNG images."
+          },
+          "aspect_ratio": {
+            "enum": [
+              "1:1",
+              "2:3",
+              "3:2",
+              "3:4",
+              "4:3",
+              "7:9",
+              "9:7",
+              "9:16",
+              "16:9",
+              "21:9"
+            ],
+            "type": "string",
+            "default": "1:1",
+            "description": "Output aspect ratio. Exact provider-recommended dimensions are selected automatically."
+          },
+          "prompt_extend": {
+            "type": "boolean",
+            "default": true,
+            "description": "Improve the prompt before generation. Required when thinking mode is enabled."
+          },
+          "enable_thinking": {
+            "type": "boolean",
+            "default": true,
+            "description": "Use model reasoning to improve image quality. Requires prompt enhancement."
+          },
+          "negative_prompt": {
+            "type": "string",
+            "description": "Content, styles, or artifacts to avoid in the output."
+          },
+          "prompt_extend_mode": {
+            "enum": [
+              "direct",
+              "agent"
+            ],
+            "type": "string",
+            "default": "direct",
+            "description": "Direct enhancement is available for every request; agent enhancement is text-to-image only."
+          }
+        },
+        "additionalProperties": false
+      },
+      "prezzo": null
+    },
+    {
+      "id": "recraft/v4.1/text-to-image",
+      "nome": "Recraft V4.1",
+      "descrizione": "Generates images and illustrations using custom palettes and background colors to fit your brand.",
+      "endpoint": "https://api.higgsfield.ai/recraft/v4.1/text-to-image",
+      "categoria": "text2image",
+      "tipo": "image",
+      "schema": {
+        "type": "object",
+        "title": "Recraft V4.1 Playground",
+        "required": [
+          "prompt"
+        ],
+        "properties": {
+          "colors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "rgb"
+              ],
+              "properties": {
+                "rgb": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "maximum": 255,
+                    "minimum": 0
+                  },
+                  "maxItems": 3,
+                  "minItems": 3
+                }
+              }
+            },
+            "title": "Colors"
+          },
+          "prompt": {
+            "type": "string",
+            "title": "Prompt",
+            "maxLength": 10000,
+            "minLength": 1,
+            "description": "Write your prompt here"
+          },
+          "resolution": {
+            "enum": [
+              "1k"
+            ],
+            "type": "string",
+            "title": "Resolution",
+            "default": "1k"
+          },
+          "aspect_ratio": {
+            "enum": [
+              "1:1",
+              "2:1",
+              "1:2",
+              "3:2",
+              "2:3",
+              "4:3",
+              "3:4",
+              "5:4",
+              "4:5",
+              "6:10",
+              "14:10",
+              "10:14",
+              "16:9",
+              "9:16"
+            ],
+            "type": "string",
+            "title": "Aspect ratio",
+            "default": "1:1"
+          },
+          "output_format": {
+            "enum": [
+              "jpg",
+              "png",
+              "webp"
+            ],
+            "type": "string",
+            "title": "Output format",
+            "default": "jpg"
+          },
+          "background_color": {
+            "type": "object",
+            "title": "Background color",
+            "required": [
+              "rgb"
+            ],
+            "properties": {
+              "rgb": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "maximum": 255,
+                  "minimum": 0
+                },
+                "maxItems": 3,
+                "minItems": 3
+              }
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "prezzo": null
+    },
+    {
+      "id": "bytedance/seedream/v5.0/pro/edit",
+      "nome": "Seedream 5.0 Pro",
+      "descrizione": "Edit and combine images with Seedream 5.0 Pro using a prompt and up to 10 reference images. Change subjects, colors or composition and generate one result at 1K, 1.5K or 2K.",
+      "endpoint": "https://api.higgsfield.ai/bytedance/seedream/v5.0/pro/edit",
+      "categoria": "image_edit",
+      "tipo": "image",
+      "schema": {
+        "type": "object",
+        "title": "Seedream 5.0 Pro Image Edit",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "required": [
+          "prompt",
+          "image_urls"
+        ],
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "title": "Prompt",
+            "pattern": "\\S",
+            "minLength": 1
+          },
+          "image_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "title": "Image URLs",
+            "maxItems": 10,
+            "minItems": 1
+          },
+          "resolution": {
+            "enum": [
+              "1k",
+              "1.5k",
+              "2k"
+            ],
+            "type": "string",
+            "title": "Resolution",
+            "default": "2k"
+          },
+          "aspect_ratio": {
+            "enum": [
+              "auto",
+              "1:1",
+              "4:3",
+              "16:9",
+              "3:2",
+              "21:9",
+              "3:4",
+              "9:16",
+              "2:3"
+            ],
+            "type": "string",
+            "title": "Aspect Ratio",
+            "default": "1:1"
+          }
+        },
+        "additionalProperties": false
+      },
+      "prezzo": null
+    },
+    {
+      "id": "bytedance/seedream/v5.0/pro/text-to-image",
+      "nome": "Seedream 5.0 Pro",
+      "descrizione": "Create images from detailed prompts with Seedream 5.0 Pro. Generate product visuals, posters and illustrations at 1K, 1.5K or 2K, with control over the aspect ratio.",
+      "endpoint": "https://api.higgsfield.ai/bytedance/seedream/v5.0/pro/text-to-image",
+      "categoria": "text2image",
+      "tipo": "image",
+      "schema": {
+        "type": "object",
+        "title": "Seedream 5.0 Pro Text to Image",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "required": [
+          "prompt"
+        ],
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "title": "Prompt",
+            "pattern": "\\S",
+            "minLength": 1
+          },
+          "resolution": {
+            "enum": [
+              "1k",
+              "1.5k",
+              "2k"
+            ],
+            "type": "string",
+            "title": "Resolution",
+            "default": "2k"
+          },
+          "aspect_ratio": {
+            "enum": [
+              "auto",
+              "1:1",
+              "4:3",
+              "16:9",
+              "3:2",
+              "21:9",
+              "3:4",
+              "9:16",
+              "2:3"
+            ],
+            "type": "string",
+            "title": "Aspect Ratio",
+            "default": "1:1"
+          }
+        },
+        "additionalProperties": false
+      },
+      "prezzo": null
+    },
+    {
+      "id": "higgsfield-ai/soul/v2/image-to-image",
+      "nome": "Soul 2",
+      "descrizione": "Generate images from a reference image with Soul 2.",
+      "endpoint": "https://api.higgsfield.ai/higgsfield-ai/soul/v2/image-to-image",
+      "categoria": "image_edit",
+      "tipo": "image",
+      "schema": {
+        "type": "object",
+        "title": "Soul V2 Image to Image",
+        "required": [
+          "prompt",
+          "image_url"
+        ],
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "title": "Seed",
+            "default": null,
+            "maximum": 1000000,
+            "minimum": 1
+          },
+          "prompt": {
+            "type": "string",
+            "title": "Prompt",
+            "description": "Write your prompt here"
+          },
+          "style_id": {
+            "type": "string",
+            "title": "Soul Style",
+            "format": "uuid"
+          },
+          "image_url": {
+            "type": "string",
+            "title": "Reference image",
+            "format": "uri",
+            "minLength": 1
+          },
+          "batch_size": {
+            "enum": [
+              1,
+              4
+            ],
+            "type": "integer",
+            "title": "Result images",
+            "default": 1
+          },
+          "resolution": {
+            "enum": [
+              "720p",
+              "1080p"
+            ],
+            "type": "string",
+            "title": "Resolution",
+            "default": "720p"
+          },
+          "aspect_ratio": {
+            "enum": [
+              "9:16",
+              "16:9",
+              "4:3",
+              "3:4",
+              "1:1",
+              "2:3",
+              "3:2"
+            ],
+            "type": "string",
+            "title": "Aspect Ratio",
+            "default": "4:3"
+          },
+          "enhance_prompt": {
+            "type": "boolean",
+            "title": "Enhance Prompt",
+            "default": true
+          },
+          "custom_reference_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "title": "Soul ID",
+            "format": "uuid",
+            "default": null,
+            "description": "ID of a completed Soul ID trained with model_version v2 in your API account. Create one using POST /v1/custom-references."
+          },
+          "custom_reference_strength": {
+            "type": "number",
+            "title": "Soul ID strength",
+            "default": 1,
+            "maximum": 1,
+            "minimum": 0,
+            "description": "Strength of the custom reference, from 0 to 1. Used when custom_reference_id is provided."
+          }
+        }
+      },
+      "prezzo": null
+    },
+    {
+      "id": "higgsfield-ai/soul/v2/standard",
+      "nome": "Soul 2",
+      "descrizione": "Generates realistic portraits and fashion images, with natural textures and curated editorial styles.",
+      "endpoint": "https://api.higgsfield.ai/higgsfield-ai/soul/v2/standard",
+      "categoria": "text2image",
+      "tipo": "image",
+      "schema": {
+        "type": "object",
+        "title": "Soul V2 Playground",
+        "required": [
+          "prompt"
+        ],
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "title": "Seed",
+            "default": null,
+            "maximum": 1000000,
+            "minimum": 1
+          },
+          "prompt": {
+            "type": "string",
+            "title": "Prompt",
+            "description": "Write your prompt here"
+          },
+          "style_id": {
+            "type": "string",
+            "title": "Soul Style",
+            "format": "uuid"
+          },
+          "batch_size": {
+            "enum": [
+              1,
+              4
+            ],
+            "type": "integer",
+            "title": "Result images",
+            "default": 1
+          },
+          "resolution": {
+            "enum": [
+              "720p",
+              "1080p"
+            ],
+            "type": "string",
+            "title": "Resolution",
+            "default": "720p"
+          },
+          "aspect_ratio": {
+            "enum": [
+              "9:16",
+              "16:9",
+              "4:3",
+              "3:4",
+              "1:1",
+              "2:3",
+              "3:2"
+            ],
+            "type": "string",
+            "title": "Aspect Ratio",
+            "default": "4:3"
+          },
+          "enhance_prompt": {
+            "type": "boolean",
+            "title": "Enhance Prompt",
+            "default": true
+          },
+          "custom_reference_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "title": "Soul ID",
+            "format": "uuid",
+            "default": null,
+            "description": "ID of a completed Soul ID trained with model_version v2 in your API account. Create one using POST /v1/custom-references."
+          },
+          "custom_reference_strength": {
+            "type": "number",
+            "title": "Soul ID strength",
+            "default": 1,
+            "maximum": 1,
+            "minimum": 0,
+            "description": "Strength of the custom reference, from 0 to 1. Used when custom_reference_id is provided."
+          }
+        }
+      },
+      "prezzo": null
+    },
+    {
+      "id": "higgsfield-ai/soul/standard",
+      "nome": "Soul Standard",
+      "descrizione": "Generates fashion and lifestyle photos from text, with style presets for editorial and social content.",
+      "endpoint": "https://api.higgsfield.ai/higgsfield-ai/soul/standard",
+      "categoria": "text2image",
+      "tipo": "image",
+      "schema": {
+        "type": "object",
+        "title": "Soul Playground",
+        "required": [
+          "prompt"
+        ],
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "title": "Seed",
+            "default": null,
+            "maximum": 1000000,
+            "minimum": 1
+          },
+          "prompt": {
+            "type": "string",
+            "title": "Prompt",
+            "description": "Write your prompt here"
+          },
+          "style_id": {
+            "type": "string",
+            "title": "Soul Style",
+            "format": "uuid",
+            "default": null
+          },
+          "batch_size": {
+            "enum": [
+              1,
+              4
+            ],
+            "type": "integer",
+            "title": "Result images",
+            "default": 1
+          },
+          "resolution": {
+            "enum": [
+              "720p",
+              "1080p"
+            ],
+            "type": "string",
+            "title": "Resolution",
+            "default": "720p"
+          },
+          "aspect_ratio": {
+            "enum": [
+              "9:16",
+              "16:9",
+              "4:3",
+              "3:4",
+              "1:1",
+              "2:3",
+              "3:2"
+            ],
+            "type": "string",
+            "title": "Aspect Ratio",
+            "default": "4:3"
+          },
+          "enhance_prompt": {
+            "type": "boolean",
+            "title": "Enhance Prompt",
+            "default": true
+          },
+          "style_strength": {
+            "type": "number",
+            "title": "Style strength",
+            "format": "float",
+            "default": 1,
+            "maximum": 1,
+            "minimum": 0
+          }
+        }
+      },
+      "prezzo": null
+    },
+    {
+      "id": "z-image/turbo",
+      "nome": "Z-Image Turbo",
+      "descrizione": "Generates images quickly with clear Chinese and English text rendering and PNG output up to 2K.",
+      "endpoint": "https://api.higgsfield.ai/z-image/turbo",
+      "categoria": "text2image",
+      "tipo": "image",
+      "schema": {
+        "type": "object",
+        "title": "Z-Image Turbo",
+        "required": [
+          "prompt"
+        ],
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "maximum": 2147483647,
+            "minimum": 0,
+            "description": "Optional random seed for similar, reproducible results."
+          },
+          "prompt": {
+            "type": "string",
+            "maxLength": 2500,
+            "minLength": 1,
+            "description": "Positive prompt describing the desired content, style, and composition."
+          },
+          "resolution": {
+            "enum": [
+              "1k",
+              "2k"
+            ],
+            "type": "string",
+            "default": "1k",
+            "description": "Output resolution tier. Both tiers produce PNG images."
+          },
+          "aspect_ratio": {
+            "enum": [
+              "1:1",
+              "2:3",
+              "3:2",
+              "3:4",
+              "4:3",
+              "7:9",
+              "9:7",
+              "9:16",
+              "16:9",
+              "21:9"
+            ],
+            "type": "string",
+            "default": "1:1",
+            "description": "Output aspect ratio. Exact provider-recommended dimensions are selected automatically."
+          },
+          "prompt_extend": {
+            "type": "boolean",
+            "default": false,
+            "description": "Rewrite and reason over the prompt before generation; this uses the enhanced price tier."
+          }
+        },
+        "additionalProperties": false
+      },
+      "prezzo": null
+    },
+    {
+      "id": "higgsfield/cinema-studio/4.0",
+      "nome": "Cinema Studio 4.0",
+      "descrizione": "Generates cinematic videos up to 30 seconds with automatic scene direction.",
+      "endpoint": "https://api.higgsfield.ai/higgsfield/cinema-studio/4.0",
+      "categoria": "video2video",
+      "tipo": "video",
+      "schema": {
+        "type": "object",
+        "required": [
+          "prompt"
+        ],
+        "properties": {
+          "era": {
+            "enum": [
+              "1960s",
+              "1980s",
+              "1990s",
+              "2000s",
+              "2020s"
+            ],
+            "type": "string"
+          },
+          "genre": {
+            "enum": [
+              "epic",
+              "drama",
+              "noir",
+              "comedy",
+              "horror",
+              "action"
+            ],
+            "type": "string"
+          },
+          "light": {
+            "enum": [
+              "silhouette",
+              "practicals",
+              "window",
+              "overhead-fall",
+              "contre-jour",
+              "soft-cross"
+            ],
+            "type": "string"
+          },
+          "pacing": {
+            "enum": [
+              "chaotic",
+              "dynamic",
+              "calm",
+              "single-shot"
+            ],
+            "type": "string"
+          },
+          "prompt": {
+            "type": "string",
+            "pattern": "\\S",
+            "minLength": 1
+          },
+          "duration": {
+            "type": "integer",
+            "default": 5,
+            "maximum": 30,
+            "minimum": 4
+          },
+          "audio_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "maxItems": 10
+          },
+          "image_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "maxItems": 30
+          },
+          "resolution": {
+            "enum": [
+              "480p",
+              "720p"
+            ],
+            "type": "string",
+            "default": "720p"
+          },
+          "video_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "maxItems": 10
+          },
+          "camera_lens": {
+            "enum": [
+              "clean-sharp",
+              "anamorphic",
+              "vintage-anamorphic",
+              "warm-vintage",
+              "halation-vintage"
+            ],
+            "type": "string"
+          },
+          "aspect_ratio": {
+            "enum": [
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16",
+              "21:9"
+            ],
+            "type": "string",
+            "default": "16:9"
+          },
+          "camera_model": {
+            "enum": [
+              "modern",
+              "35mm-film",
+              "8mm-film",
+              "dv-camcorder"
+            ],
+            "type": "string"
+          },
+          "color_palette": {
+            "enum": [
+              "static-noon",
+              "twilight-fable",
+              "back-row-kissing-seats",
+              "on-the-other-side-of-the-porthole",
+              "the-emerald-ambush",
+              "highway-standoff",
+              "the-faded-fresco",
+              "oil-ochre",
+              "the-mountain-convent",
+              "ghost-in-the-code",
+              "pink-velvet",
+              "two-days-to-the-horizon",
+              "industrial-fog",
+              "stairs-go-up",
+              "field-post",
+              "home-is-the-next-gas-station",
+              "glossy-flesh",
+              "the-crimson-ballet",
+              "neon-rain-at-midnight",
+              "the-morning-after-rain",
+              "the-iron-borough",
+              "the-ground",
+              "the-investigation",
+              "turquoise-mirage",
+              "a-dream-in-color",
+              "breakfast-on-schedule",
+              "favela-gold",
+              "a-hotel-for-one",
+              "after-dark",
+              "crimson-vigi",
+              "the-neighbors-saw-everything",
+              "the-grey-channel",
+              "mirage-at-noon",
+              "bubblegum-boulevard",
+              "yellow-room",
+              "the-earth-keeps-things-reluctantly",
+              "tropic-fever-dream",
+              "bioluminescent-night",
+              "dont-turn-it-off-im-watching",
+              "the-silk-curtain-falls",
+              "the-butterfly",
+              "playtime",
+              "wallpaper-romance",
+              "overtime",
+              "the-way-home-is-longer",
+              "everyone-speaks-in-whispers",
+              "runaway-summer",
+              "amber-wasteland",
+              "the-circus",
+              "gasoline-sunset"
+            ],
+            "type": "string"
+          },
+          "generate_audio": {
+            "type": "boolean",
+            "default": true
+          },
+          "camera_aperture": {
+            "enum": [
+              "f14-wide-open",
+              "f4-moderate",
+              "f11-deep-focus"
+            ],
+            "type": "string"
+          },
+          "camera_movement": {
+            "enum": [
+              "snorricam",
+              "robot-arm",
+              "tilt-up",
+              "rack-focus",
+              "tilt-down",
+              "pov",
+              "pan-left",
+              "crane-up",
+              "pan-right",
+              "crane-down",
+              "side-tracking",
+              "pedestal-up",
+              "pedestal-down",
+              "handheld",
+              "tracking",
+              "drone-orbit",
+              "dolly-zoom",
+              "aerial-pullback",
+              "static-shot",
+              "bullet-time",
+              "whip-pan",
+              "slow-zoom-in",
+              "arc-left",
+              "slow-zoom-out",
+              "arc-right",
+              "truck-right",
+              "dolly-in",
+              "truck-left",
+              "dolly-out",
+              "slider-right",
+              "crush-zoom",
+              "slider-left",
+              "helicopter-shot"
+            ],
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "prezzo": "Token-metered pricing. Billable video tokens = ceil((input video seconds + generated video seconds) × output width × output height × 24 fps / 1024). Image and audio references do not count as video input. At 480p or 720p, each 1,000 video tokens cost $0.0214 without video input or $0.01284 with video input (0.6× the standard rate). With video references, both input and generated video durations are billable. Rates shown are before any applicable customer discount.\n\nPrices per output second in the pricing API are estimates for the published resolution, aspect ratio and input-video scenario. They are derived from the same token rates above, not an additional charge. When video input is present, its duration contributes to the token total even though the displayed estimate is normalized by output duration."
+    },
+    {
+      "id": "higgsfield/genjutsu/motion-transfer/v1.0",
+      "nome": "Genjutsu",
+      "descrizione": "Swaps characters, locations, and styles in a video, keeping its motion.",
+      "endpoint": "https://api.higgsfield.ai/higgsfield/genjutsu/motion-transfer/v1.0",
+      "categoria": "video2video",
+      "tipo": "video",
+      "schema": {
+        "type": "object",
+        "title": "MotionTransferParams",
+        "required": [
+          "video_url",
+          "image_urls"
+        ],
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "title": "Prompt",
+            "default": "",
+            "maxLength": 10000
+          },
+          "video_url": {
+            "type": "string",
+            "title": "Video Url",
+            "format": "uri",
+            "maxLength": 2083,
+            "minLength": 1
+          },
+          "image_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri",
+              "maxLength": 2083,
+              "minLength": 1
+            },
+            "title": "Image Urls",
+            "maxItems": 8,
+            "minItems": 1
+          },
+          "resolution": {
+            "enum": [
+              "720p",
+              "480p",
+              "1080p"
+            ],
+            "type": "string",
+            "title": "Resolution",
+            "default": "720p"
+          }
+        },
+        "additionalProperties": false
+      },
+      "prezzo": "Standard self-serve rates in USD per video second: 480p: $0.1540; 720p: $0.3446; 1080p: $0.8346. Billed duration is the source video duration rounded up to a whole second. Total price = selected rate × billed duration in seconds."
+    },
+    {
+      "id": "higgsfield/genjutsu-light/motion-transfer/v1.0",
+      "nome": "Genjutsu Light",
+      "descrizione": "Transfer motion to reference characters and scenes. Uses the first 15 seconds of the source video and preserves source audio.",
+      "endpoint": "https://api.higgsfield.ai/higgsfield/genjutsu-light/motion-transfer/v1.0",
+      "categoria": "video2video",
+      "tipo": "video",
+      "schema": {
+        "type": "object",
+        "title": "MotionTransferParams",
+        "required": [
+          "video_url",
+          "image_urls"
+        ],
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "title": "Prompt",
+            "default": "",
+            "maxLength": 10000
+          },
+          "video_url": {
+            "type": "string",
+            "title": "Video Url",
+            "format": "uri",
+            "maxLength": 2083,
+            "minLength": 1
+          },
+          "image_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri",
+              "maxLength": 2083,
+              "minLength": 1
+            },
+            "title": "Image Urls",
+            "maxItems": 8,
+            "minItems": 1
+          },
+          "resolution": {
+            "enum": [
+              "720p",
+              "480p",
+              "1080p"
+            ],
+            "type": "string",
+            "title": "Resolution",
+            "default": "720p"
+          }
+        },
+        "additionalProperties": true
+      },
+      "prezzo": "Price per second (output): 480p — $0.0739; 720p — $0.1471; 1080p — $0.2936."
+    },
+    {
+      "id": "alibaba/happy-wan/image-to-video",
+      "nome": "Happy Wan",
+      "descrizione": "Animate images into cinematic scenes with expressive characters, dynamic camera moves, and multilingual dialogue.",
+      "endpoint": "https://api.higgsfield.ai/alibaba/happy-wan/image-to-video",
+      "categoria": "image2video",
+      "tipo": "video",
+      "schema": {
+        "if": {
+          "not": {
+            "required": [
+              "image_url"
+            ]
+          }
+        },
+        "then": {
+          "required": [
+            "end_image_url"
+          ]
+        },
+        "type": "object",
+        "title": "Happy Wan Image to Video",
+        "required": [
+          "prompt"
+        ],
+        "properties": {
+          "mode": {
+            "type": "string",
+            "const": "i2v",
+            "default": "i2v"
+          },
+          "prompt": {
+            "type": "string",
+            "maxLength": 25000,
+            "minLength": 1
+          },
+          "duration": {
+            "type": "integer",
+            "default": 5,
+            "maximum": 45,
+            "minimum": 2,
+            "description": "Generated video duration in seconds."
+          },
+          "image_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "resolution": {
+            "enum": [
+              "480p",
+              "720p",
+              "1080p"
+            ],
+            "type": "string",
+            "default": "1080p"
+          },
+          "aspect_ratio": {
+            "enum": [
+              "auto",
+              "21:9",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ],
+            "type": "string",
+            "default": "auto"
+          },
+          "end_image_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "generate_audio": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "prezzo": "USD per second by resolution: 480p $0.05; 720p $0.10; 1080p $0.20. Price = (total measured input video seconds + output seconds) × rate. Output seconds equal the requested duration."
+    },
+    {
+      "id": "alibaba/happy-wan/reference-to-video",
+      "nome": "Happy Wan",
+      "descrizione": "Combine up to 70 image, video, and audio references to control characters, scenes, and style in videos up to 45 seconds.",
+      "endpoint": "https://api.higgsfield.ai/alibaba/happy-wan/reference-to-video",
+      "categoria": "video2video",
+      "tipo": "video",
+      "schema": {
+        "if": {
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "image_urls"
+                ]
+              },
+              {
+                "required": [
+                  "video_urls"
+                ]
+              }
+            ]
+          }
+        },
+        "then": {
+          "required": [
+            "audio_urls"
+          ]
+        },
+        "type": "object",
+        "title": "Happy Wan Reference to Video",
+        "required": [
+          "prompt"
+        ],
+        "properties": {
+          "mode": {
+            "type": "string",
+            "const": "omni_reference",
+            "default": "omni_reference"
+          },
+          "prompt": {
+            "type": "string",
+            "maxLength": 25000,
+            "minLength": 1
+          },
+          "duration": {
+            "type": "integer",
+            "default": 5,
+            "maximum": 45,
+            "minimum": 2,
+            "description": "Generated video duration in seconds."
+          },
+          "audio_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "maxItems": 10,
+            "minItems": 1
+          },
+          "image_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "maxItems": 50,
+            "minItems": 1
+          },
+          "resolution": {
+            "enum": [
+              "480p",
+              "720p",
+              "1080p"
+            ],
+            "type": "string",
+            "default": "1080p"
+          },
+          "video_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "description": "Reference videos, at most 45 seconds in total."
+          },
+          "aspect_ratio": {
+            "enum": [
+              "auto",
+              "21:9",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ],
+            "type": "string",
+            "default": "auto"
+          },
+          "generate_audio": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "prezzo": "USD per second by resolution: 480p $0.05; 720p $0.10; 1080p $0.20. Price = (total measured input video seconds + output seconds) × rate. Output seconds equal the requested duration."
+    },
+    {
+      "id": "alibaba/happy-wan/text-to-video",
+      "nome": "Happy Wan",
+      "descrizione": "Create cinematic videos up to 45 seconds long, with expressive performances, dynamic camera work, and multilingual dialogue.",
+      "endpoint": "https://api.higgsfield.ai/alibaba/happy-wan/text-to-video",
+      "categoria": "text2video",
+      "tipo": "video",
+      "schema": {
+        "type": "object",
+        "title": "Happy Wan Text to Video",
+        "required": [
+          "prompt"
+        ],
+        "properties": {
+          "mode": {
+            "type": "string",
+            "const": "t2v",
+            "default": "t2v"
+          },
+          "prompt": {
+            "type": "string",
+            "maxLength": 25000,
+            "minLength": 1
+          },
+          "duration": {
+            "type": "integer",
+            "default": 5,
+            "maximum": 45,
+            "minimum": 2,
+            "description": "Generated video duration in seconds."
+          },
+          "resolution": {
+            "enum": [
+              "480p",
+              "720p",
+              "1080p"
+            ],
+            "type": "string",
+            "default": "1080p"
+          },
+          "aspect_ratio": {
+            "enum": [
+              "auto",
+              "21:9",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ],
+            "type": "string",
+            "default": "auto"
+          },
+          "generate_audio": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "prezzo": "USD per second by resolution: 480p $0.05; 720p $0.10; 1080p $0.20. Price = (total measured input video seconds + output seconds) × rate. Output seconds equal the requested duration."
+    },
+    {
+      "id": "alibaba/happy-wan/video-edit",
+      "nome": "Happy Wan",
+      "descrizione": "Apply multiple targeted edits to characters, objects, and specific moments, even across long clips and rapid scene changes.",
+      "endpoint": "https://api.higgsfield.ai/alibaba/happy-wan/video-edit",
+      "categoria": "video2video",
+      "tipo": "video",
+      "schema": {
+        "type": "object",
+        "title": "Happy Wan Video Edit",
+        "required": [
+          "prompt",
+          "video_url"
+        ],
+        "properties": {
+          "mode": {
+            "type": "string",
+            "const": "video_edit",
+            "default": "video_edit"
+          },
+          "prompt": {
+            "type": "string",
+            "maxLength": 25000,
+            "minLength": 1
+          },
+          "duration": {
+            "type": "integer",
+            "const": -1,
+            "default": -1,
+            "description": "Output duration follows the measured source video duration."
+          },
+          "video_url": {
+            "type": "string",
+            "title": "Input video",
+            "format": "uri",
+            "description": "The video to edit. Maximum duration: 45 seconds."
+          },
+          "audio_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "title": "Reference audio",
+            "maxItems": 10,
+            "minItems": 1,
+            "description": "Optional audio references to guide the edit."
+          },
+          "image_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "title": "Reference images",
+            "maxItems": 50,
+            "minItems": 1,
+            "description": "Optional images to guide the edit."
+          },
+          "resolution": {
+            "enum": [
+              "480p",
+              "720p",
+              "1080p"
+            ],
+            "type": "string",
+            "default": "1080p"
+          },
+          "generate_audio": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "prezzo": "USD per second by resolution: 480p $0.05; 720p $0.10; 1080p $0.20. Price = (total measured input video seconds + output seconds) × rate. Output seconds equal the measured source video duration."
+    },
+    {
+      "id": "alibaba/happy-wan/video-extend",
+      "nome": "Happy Wan",
+      "descrizione": "Continue your video with new action, expressive performances, and dynamic camera work, guided by your prompt.",
+      "endpoint": "https://api.higgsfield.ai/alibaba/happy-wan/video-extend",
+      "categoria": "video2video",
+      "tipo": "video",
+      "schema": {
+        "type": "object",
+        "title": "Happy Wan Video Extend",
+        "required": [
+          "prompt",
+          "video_url"
+        ],
+        "properties": {
+          "mode": {
+            "type": "string",
+            "const": "video_extend",
+            "default": "video_extend"
+          },
+          "prompt": {
+            "type": "string",
+            "maxLength": 25000,
+            "minLength": 1
+          },
+          "duration": {
+            "type": "integer",
+            "default": 5,
+            "maximum": 45,
+            "minimum": 2,
+            "description": "Generated video duration in seconds."
+          },
+          "video_url": {
+            "type": "string",
+            "title": "Input video",
+            "format": "uri",
+            "description": "The video to continue. Maximum duration: 45 seconds."
+          },
+          "resolution": {
+            "enum": [
+              "480p",
+              "720p",
+              "1080p"
+            ],
+            "type": "string",
+            "default": "1080p"
+          },
+          "generate_audio": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "prezzo": "USD per second by resolution: 480p $0.05; 720p $0.10; 1080p $0.20. Price = (total measured input video seconds + output seconds) × rate. Output seconds equal the requested duration."
+    },
+    {
+      "id": "alibaba/happy-wan-prime/image-to-video",
+      "nome": "Happy Wan Prime",
+      "descrizione": "Animate images into cinematic scenes with expressive characters, dynamic camera moves, and multilingual dialogue.",
+      "endpoint": "https://api.higgsfield.ai/alibaba/happy-wan-prime/image-to-video",
+      "categoria": "image2video",
+      "tipo": "video",
+      "schema": {
+        "if": {
+          "not": {
+            "required": [
+              "image_url"
+            ]
+          }
+        },
+        "then": {
+          "required": [
+            "end_image_url"
+          ]
+        },
+        "type": "object",
+        "title": "Happy Wan Prime Image to Video",
+        "required": [
+          "prompt"
+        ],
+        "properties": {
+          "mode": {
+            "type": "string",
+            "const": "i2v",
+            "default": "i2v"
+          },
+          "prompt": {
+            "type": "string",
+            "maxLength": 25000,
+            "minLength": 1
+          },
+          "duration": {
+            "type": "integer",
+            "default": 5,
+            "maximum": 45,
+            "minimum": 2,
+            "description": "Generated video duration in seconds."
+          },
+          "image_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "resolution": {
+            "enum": [
+              "480p",
+              "720p",
+              "1080p"
+            ],
+            "type": "string",
+            "default": "1080p"
+          },
+          "aspect_ratio": {
+            "enum": [
+              "auto",
+              "21:9",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ],
+            "type": "string",
+            "default": "auto"
+          },
+          "end_image_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "generate_audio": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "prezzo": "USD per second by resolution (480p / 720p / 1080p): input video $0.0408 / $0.084 / $0.168; output video $0.068 / $0.14 / $0.28. Price = total measured input video seconds × input rate + output seconds × output rate. Output seconds equal the requested duration."
+    },
+    {
+      "id": "alibaba/happy-wan-prime/reference-to-video",
+      "nome": "Happy Wan Prime",
+      "descrizione": "Combine up to 70 image, video, and audio references to control characters, scenes, and style in videos up to 45 seconds.",
+      "endpoint": "https://api.higgsfield.ai/alibaba/happy-wan-prime/reference-to-video",
+      "categoria": "video2video",
+      "tipo": "video",
+      "schema": {
+        "if": {
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "image_urls"
+                ]
+              },
+              {
+                "required": [
+                  "video_urls"
+                ]
+              }
+            ]
+          }
+        },
+        "then": {
+          "required": [
+            "audio_urls"
+          ]
+        },
+        "type": "object",
+        "title": "Happy Wan Prime Reference to Video",
+        "required": [
+          "prompt"
+        ],
+        "properties": {
+          "mode": {
+            "type": "string",
+            "const": "omni_reference",
+            "default": "omni_reference"
+          },
+          "prompt": {
+            "type": "string",
+            "maxLength": 25000,
+            "minLength": 1
+          },
+          "duration": {
+            "type": "integer",
+            "default": 5,
+            "maximum": 45,
+            "minimum": 2,
+            "description": "Generated video duration in seconds."
+          },
+          "audio_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "maxItems": 10,
+            "minItems": 1
+          },
+          "image_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "maxItems": 50,
+            "minItems": 1
+          },
+          "resolution": {
+            "enum": [
+              "480p",
+              "720p",
+              "1080p"
+            ],
+            "type": "string",
+            "default": "1080p"
+          },
+          "video_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "description": "Reference videos, at most 45 seconds in total."
+          },
+          "aspect_ratio": {
+            "enum": [
+              "auto",
+              "21:9",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ],
+            "type": "string",
+            "default": "auto"
+          },
+          "generate_audio": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "prezzo": "USD per second by resolution (480p / 720p / 1080p): input video $0.0408 / $0.084 / $0.168; output video $0.068 / $0.14 / $0.28. Price = total measured input video seconds × input rate + output seconds × output rate. Output seconds equal the requested duration."
+    },
+    {
+      "id": "alibaba/happy-wan-prime/text-to-video",
+      "nome": "Happy Wan Prime",
+      "descrizione": "Create cinematic videos up to 45 seconds long, with expressive performances, dynamic camera work, and multilingual dialogue.",
+      "endpoint": "https://api.higgsfield.ai/alibaba/happy-wan-prime/text-to-video",
+      "categoria": "text2video",
+      "tipo": "video",
+      "schema": {
+        "type": "object",
+        "title": "Happy Wan Prime Text to Video",
+        "required": [
+          "prompt"
+        ],
+        "properties": {
+          "mode": {
+            "type": "string",
+            "const": "t2v",
+            "default": "t2v"
+          },
+          "prompt": {
+            "type": "string",
+            "maxLength": 25000,
+            "minLength": 1
+          },
+          "duration": {
+            "type": "integer",
+            "default": 5,
+            "maximum": 45,
+            "minimum": 2,
+            "description": "Generated video duration in seconds."
+          },
+          "resolution": {
+            "enum": [
+              "480p",
+              "720p",
+              "1080p"
+            ],
+            "type": "string",
+            "default": "1080p"
+          },
+          "aspect_ratio": {
+            "enum": [
+              "auto",
+              "21:9",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ],
+            "type": "string",
+            "default": "auto"
+          },
+          "generate_audio": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "prezzo": "USD per second by resolution (480p / 720p / 1080p): input video $0.0408 / $0.084 / $0.168; output video $0.068 / $0.14 / $0.28. Price = total measured input video seconds × input rate + output seconds × output rate. Output seconds equal the requested duration."
+    },
+    {
+      "id": "alibaba/happy-wan-prime/video-edit",
+      "nome": "Happy Wan Prime",
+      "descrizione": "Apply multiple targeted edits to characters, objects, and specific moments, even across long clips and rapid scene changes.",
+      "endpoint": "https://api.higgsfield.ai/alibaba/happy-wan-prime/video-edit",
+      "categoria": "video2video",
+      "tipo": "video",
+      "schema": {
+        "type": "object",
+        "title": "Happy Wan Prime Video Edit",
+        "required": [
+          "prompt",
+          "video_url"
+        ],
+        "properties": {
+          "mode": {
+            "type": "string",
+            "const": "video_edit",
+            "default": "video_edit"
+          },
+          "prompt": {
+            "type": "string",
+            "maxLength": 25000,
+            "minLength": 1
+          },
+          "duration": {
+            "type": "integer",
+            "const": -1,
+            "default": -1,
+            "description": "Output duration follows the measured source video duration."
+          },
+          "video_url": {
+            "type": "string",
+            "title": "Input video",
+            "format": "uri",
+            "description": "The video to edit. Maximum duration: 45 seconds."
+          },
+          "audio_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "title": "Reference audio",
+            "maxItems": 10,
+            "minItems": 1,
+            "description": "Optional audio references to guide the edit."
+          },
+          "image_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "title": "Reference images",
+            "maxItems": 50,
+            "minItems": 1,
+            "description": "Optional images to guide the edit."
+          },
+          "resolution": {
+            "enum": [
+              "480p",
+              "720p",
+              "1080p"
+            ],
+            "type": "string",
+            "default": "1080p"
+          },
+          "generate_audio": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "prezzo": "USD per second by resolution (480p / 720p / 1080p): input video $0.0408 / $0.084 / $0.168; output video $0.068 / $0.14 / $0.28. Price = total measured input video seconds × input rate + output seconds × output rate. Output seconds equal the measured source video duration."
+    },
+    {
+      "id": "alibaba/happy-wan-prime/video-extend",
+      "nome": "Happy Wan Prime",
+      "descrizione": "Continue your video with new action, expressive performances, and dynamic camera work, guided by your prompt.",
+      "endpoint": "https://api.higgsfield.ai/alibaba/happy-wan-prime/video-extend",
+      "categoria": "video2video",
+      "tipo": "video",
+      "schema": {
+        "type": "object",
+        "title": "Happy Wan Prime Video Extend",
+        "required": [
+          "prompt",
+          "video_url"
+        ],
+        "properties": {
+          "mode": {
+            "type": "string",
+            "const": "video_extend",
+            "default": "video_extend"
+          },
+          "prompt": {
+            "type": "string",
+            "maxLength": 25000,
+            "minLength": 1
+          },
+          "duration": {
+            "type": "integer",
+            "default": 5,
+            "maximum": 45,
+            "minimum": 2,
+            "description": "Generated video duration in seconds."
+          },
+          "video_url": {
+            "type": "string",
+            "title": "Input video",
+            "format": "uri",
+            "description": "The video to continue. Maximum duration: 45 seconds."
+          },
+          "resolution": {
+            "enum": [
+              "480p",
+              "720p",
+              "1080p"
+            ],
+            "type": "string",
+            "default": "1080p"
+          },
+          "generate_audio": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "prezzo": "USD per second by resolution (480p / 720p / 1080p): input video $0.0408 / $0.084 / $0.168; output video $0.068 / $0.14 / $0.28. Price = total measured input video seconds × input rate + output seconds × output rate. Output seconds equal the requested duration."
+    },
+    {
+      "id": "kling-video/v4.0/image-to-video",
+      "nome": "Kling 4.0",
+      "descrizione": "Animate images with Kling 4.0. Guide the video with a starting image, reference images, or an ending frame, and generate clips up to 30 seconds long in 720p or 1080p.",
+      "endpoint": "https://api.higgsfield.ai/kling-video/v4.0/image-to-video",
+      "categoria": "image2video",
+      "tipo": "video",
+      "schema": {
+        "type": "object",
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "dynamic_range"
+              ],
+              "properties": {
+                "dynamic_range": {
+                  "const": "hdr"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "resolution"
+              ],
+              "properties": {
+                "resolution": {
+                  "enum": [
+                    "1080p",
+                    "4k"
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "required": [
+          "image_url"
+        ],
+        "properties": {
+          "prompt": {
+            "type": "string"
+          },
+          "duration": {
+            "type": "integer",
+            "default": 10,
+            "maximum": 30,
+            "minimum": 3
+          },
+          "image_url": {
+            "type": "string",
+            "format": "uri",
+            "minLength": 1
+          },
+          "image_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri",
+              "minLength": 1
+            },
+            "title": "Middle frames",
+            "maxItems": 8,
+            "description": "Intermediate frames between the first and end frames. Up to 8 images."
+          },
+          "resolution": {
+            "enum": [
+              "720p",
+              "1080p",
+              "4k"
+            ],
+            "type": "string",
+            "default": "1080p"
+          },
+          "dynamic_range": {
+            "enum": [
+              "sdr",
+              "hdr"
+            ],
+            "type": "string",
+            "title": "Dynamic range",
+            "default": "sdr",
+            "description": "HDR requires 1080p or 4K and adds $0.047 or $0.078 per second of output video, respectively, after base-price discounts."
+          },
+          "end_image_url": {
+            "type": "string",
+            "format": "uri",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": true
+      },
+      "prezzo": "Standard self-serve rates in USD per video second: 720p: $0.1257; 1080p: $0.1879; 4K: $0.549. Total price = selected rate × output duration in seconds.\n\nHDR adds $0.047 per second of output video at 1080p or $0.078 at 4K, after base-price discounts, including fixed-price agreements. SDR has no additional charge."
+    },
+    {
+      "id": "kling-video/v4.0/reference-to-video",
+      "nome": "Kling 4.0",
+      "descrizione": "Create videos with Kling 4.0 using image and video references. Combine a text prompt with reference images, videos, or elements to guide clips up to 30 seconds long in 720p or 1080p.",
+      "endpoint": "https://api.higgsfield.ai/kling-video/v4.0/reference-to-video",
+      "categoria": "image2video",
+      "tipo": "video",
+      "schema": {
+        "if": {
+          "required": [
+            "image_url"
+          ]
+        },
+        "else": {
+          "if": {
+            "required": [
+              "image_urls"
+            ],
+            "properties": {
+              "image_urls": {
+                "minItems": 1
+              }
+            }
+          },
+          "else": {
+            "if": {
+              "required": [
+                "end_image_url"
+              ]
+            },
+            "else": {
+              "if": {
+                "required": [
+                  "video_urls"
+                ],
+                "properties": {
+                  "video_urls": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "required": [
+                  "elements"
+                ],
+                "properties": {
+                  "elements": {
+                    "minItems": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "type": "object",
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "dynamic_range"
+              ],
+              "properties": {
+                "dynamic_range": {
+                  "const": "hdr"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "resolution"
+              ],
+              "properties": {
+                "resolution": {
+                  "enum": [
+                    "1080p",
+                    "4k"
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "required": [
+          "prompt"
+        ],
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "minLength": 1
+          },
+          "duration": {
+            "type": "integer",
+            "default": 10,
+            "maximum": 30,
+            "minimum": 3
+          },
+          "elements": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "maxItems": 7
+          },
+          "image_url": {
+            "type": "string",
+            "format": "uri",
+            "minLength": 1
+          },
+          "image_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri",
+              "minLength": 1
+            },
+            "maxItems": 10
+          },
+          "resolution": {
+            "enum": [
+              "720p",
+              "1080p",
+              "4k"
+            ],
+            "type": "string",
+            "default": "1080p"
+          },
+          "video_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri",
+              "minLength": 1
+            },
+            "maxItems": 5
+          },
+          "aspect_ratio": {
+            "enum": [
+              "21:9",
+              "16:9",
+              "9:16",
+              "1:1",
+              "adaptive"
+            ],
+            "type": "string",
+            "default": "adaptive"
+          },
+          "dynamic_range": {
+            "enum": [
+              "sdr",
+              "hdr"
+            ],
+            "type": "string",
+            "title": "Dynamic range",
+            "default": "sdr",
+            "description": "HDR requires 1080p or 4K and adds $0.047 or $0.078 per second of output video, respectively, after base-price discounts."
+          },
+          "end_image_url": {
+            "type": "string",
+            "format": "uri",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": true
+      },
+      "prezzo": "Standard self-serve rates (USD). Per output second, without / with video input: 720p $0.1257 / $0.1544; 1080p $0.1879 / $0.2336.\n\n4K: $0.549/output s without video; with video, $0.329 × (output + max(input, output)), in seconds. Input totals reference videos and video elements after the 30s trim.\n\nHDR adds $0.047/output s at 1080p or $0.078 at 4K, after base-price discounts (including fixed-price agreements). SDR has no surcharge."
+    },
+    {
+      "id": "kling-video/v4.0/text-to-video",
+      "nome": "Kling 4.0",
+      "descrizione": "Create videos with Kling 4.0 from text, images, and video references. Generate up to 30-second clips in 1080p, guide keyframes, and edit existing videos.",
+      "endpoint": "https://api.higgsfield.ai/kling-video/v4.0/text-to-video",
+      "categoria": "image2video",
+      "tipo": "video",
+      "schema": {
+        "type": "object",
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "dynamic_range"
+              ],
+              "properties": {
+                "dynamic_range": {
+                  "const": "hdr"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "resolution"
+              ],
+              "properties": {
+                "resolution": {
+                  "enum": [
+                    "1080p",
+                    "4k"
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "required": [
+          "prompt"
+        ],
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "minLength": 1
+          },
+          "duration": {
+            "type": "integer",
+            "default": 10,
+            "maximum": 30,
+            "minimum": 3
+          },
+          "resolution": {
+            "enum": [
+              "720p",
+              "1080p",
+              "4k"
+            ],
+            "type": "string",
+            "default": "1080p"
+          },
+          "aspect_ratio": {
+            "enum": [
+              "21:9",
+              "16:9",
+              "9:16",
+              "1:1"
+            ],
+            "type": "string",
+            "default": "16:9"
+          },
+          "dynamic_range": {
+            "enum": [
+              "sdr",
+              "hdr"
+            ],
+            "type": "string",
+            "title": "Dynamic range",
+            "default": "sdr",
+            "description": "HDR requires 1080p or 4K and adds $0.047 or $0.078 per second of output video, respectively, after base-price discounts."
+          }
+        },
+        "additionalProperties": true
+      },
+      "prezzo": "Standard self-serve rates in USD per video second: 720p: $0.1257; 1080p: $0.1879; 4K: $0.549. Total price = selected rate × output duration in seconds.\n\nHDR adds $0.047 per second of output video at 1080p or $0.078 at 4K, after base-price discounts, including fixed-price agreements. SDR has no additional charge."
+    },
+    {
+      "id": "kling-video/v4.0/video-edit",
+      "nome": "Kling 4.0",
+      "descrizione": "",
+      "endpoint": "https://api.higgsfield.ai/kling-video/v4.0/video-edit",
+      "categoria": "image2video",
+      "tipo": "video",
+      "schema": {
+        "type": "object",
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "dynamic_range"
+              ],
+              "properties": {
+                "dynamic_range": {
+                  "const": "hdr"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "resolution"
+              ],
+              "properties": {
+                "resolution": {
+                  "enum": [
+                    "1080p",
+                    "4k"
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "required": [
+          "prompt",
+          "video_url"
+        ],
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "minLength": 1
+          },
+          "duration": {
+            "type": "integer",
+            "default": 10,
+            "maximum": 30,
+            "minimum": 3
+          },
+          "elements": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "maxItems": 7
+          },
+          "image_url": {
+            "type": "string",
+            "format": "uri",
+            "minLength": 1
+          },
+          "video_url": {
+            "type": "string",
+            "format": "uri",
+            "minLength": 1
+          },
+          "image_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri",
+              "minLength": 1
+            },
+            "maxItems": 10
+          },
+          "resolution": {
+            "enum": [
+              "720p",
+              "1080p",
+              "4k"
+            ],
+            "type": "string",
+            "default": "1080p"
+          },
+          "video_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri",
+              "minLength": 1
+            },
+            "maxItems": 5
+          },
+          "aspect_ratio": {
+            "enum": [
+              "21:9",
+              "16:9",
+              "9:16",
+              "1:1",
+              "adaptive"
+            ],
+            "type": "string",
+            "default": "adaptive"
+          },
+          "dynamic_range": {
+            "enum": [
+              "sdr",
+              "hdr"
+            ],
+            "type": "string",
+            "title": "Dynamic range",
+            "default": "sdr",
+            "description": "HDR requires 1080p or 4K and adds $0.047 or $0.078 per second of output video, respectively, after base-price discounts."
+          },
+          "end_image_url": {
+            "type": "string",
+            "format": "uri",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": true
+      },
+      "prezzo": "Standard self-serve rates in USD. Video Edit requires input video.\n\n720p and 1080p are charged per second of output video: 720p: $0.1544; 1080p: $0.2336. Input video duration is not added to the billed duration at these resolutions.\n\n4K: $0.329 × (output duration + max(total input video duration, output duration)), in seconds. Input video duration includes reference videos and video-based elements after the 30-second trim. For example, 10 seconds of output with 3 seconds of input costs $6.58 before discounts and HDR.\n\nHDR adds $0.047 per second of output video at 1080p or $0.078 at 4K, after base-price discounts, including fixed-price agreements. SDR has no additional charge."
+    },
+    {
+      "id": "kling-video/v4.0-flash/image-to-video",
+      "nome": "Kling 4.0 Flash",
+      "descrizione": "Animate one image as the first frame of a 720p video with Kling 4.0 Flash. Add an optional prompt and choose a duration from 3 to 20 seconds. Output dimensions follow the input image.",
+      "endpoint": "https://api.higgsfield.ai/kling-video/v4.0-flash/image-to-video",
+      "categoria": "image2video",
+      "tipo": "video",
+      "schema": {
+        "type": "object",
+        "required": [
+          "image_url"
+        ],
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "default": ""
+          },
+          "duration": {
+            "type": "integer",
+            "default": 10,
+            "maximum": 20,
+            "minimum": 3,
+            "description": "Requested output duration in seconds, from 3 to 20."
+          },
+          "image_url": {
+            "type": "string",
+            "format": "uri",
+            "minLength": 1
+          },
+          "resolution": {
+            "enum": [
+              "720p"
+            ],
+            "type": "string",
+            "default": "720p"
+          }
+        },
+        "additionalProperties": false
+      },
+      "prezzo": null
+    },
+    {
+      "id": "kling-video/v4.0-flash/reference-to-video",
+      "nome": "Kling 4.0 Flash",
+      "descrizione": "Generate 720p videos with Kling 4.0 Flash using image or video references and a text prompt. Choose an output duration from 3 to 20 seconds. Combined input video duration must be 3 to 20 seconds.",
+      "endpoint": "https://api.higgsfield.ai/kling-video/v4.0-flash/reference-to-video",
+      "categoria": "image2video, video2video",
+      "tipo": "video",
+      "schema": {
+        "not": {
+          "properties": {
+            "image_url": false,
+            "image_urls": {
+              "maxItems": 0
+            },
+            "video_urls": {
+              "maxItems": 0
+            }
+          }
+        },
+        "type": "object",
+        "required": [
+          "prompt"
+        ],
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "minLength": 1
+          },
+          "duration": {
+            "type": "integer",
+            "default": 10,
+            "maximum": 20,
+            "minimum": 3,
+            "description": "Requested output duration in seconds, from 3 to 20."
+          },
+          "image_url": {
+            "type": "string",
+            "format": "uri",
+            "minLength": 1
+          },
+          "image_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri",
+              "minLength": 1
+            },
+            "maxItems": 10
+          },
+          "resolution": {
+            "enum": [
+              "720p"
+            ],
+            "type": "string",
+            "default": "720p"
+          },
+          "video_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri",
+              "minLength": 1
+            },
+            "maxItems": 5
+          },
+          "aspect_ratio": {
+            "enum": [
+              "21:9",
+              "16:9",
+              "9:16",
+              "1:1",
+              "adaptive"
+            ],
+            "type": "string",
+            "default": "16:9"
+          }
+        },
+        "additionalProperties": false
+      },
+      "prezzo": "720p: without input video, $0.094 per output second. With input video, $0.063 per billable second. Billable duration = output duration + max(total input video duration, output duration). Explicit clips longer than 20 seconds are trimmed before measurement."
+    },
+    {
+      "id": "kling-video/v4.0-flash/text-to-video",
+      "nome": "Kling 4.0 Flash",
+      "descrizione": "Generate 720p videos from text prompts with Kling 4.0 Flash. Choose a duration from 3 to 20 seconds and an aspect ratio of 21:9, 16:9, 9:16, or 1:1.",
+      "endpoint": "https://api.higgsfield.ai/kling-video/v4.0-flash/text-to-video",
+      "categoria": "text2video",
+      "tipo": "video",
+      "schema": {
+        "type": "object",
+        "required": [
+          "prompt"
+        ],
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "minLength": 1
+          },
+          "duration": {
+            "type": "integer",
+            "default": 10,
+            "maximum": 20,
+            "minimum": 3,
+            "description": "Requested output duration in seconds, from 3 to 20."
+          },
+          "resolution": {
+            "enum": [
+              "720p"
+            ],
+            "type": "string",
+            "default": "720p"
+          },
+          "aspect_ratio": {
+            "enum": [
+              "21:9",
+              "16:9",
+              "9:16",
+              "1:1"
+            ],
+            "type": "string",
+            "default": "16:9"
+          }
+        },
+        "additionalProperties": false
+      },
+      "prezzo": null
+    },
+    {
+      "id": "kling-video/v4.0-flash/video-edit",
+      "nome": "Kling 4.0 Flash",
+      "descrizione": "Edit a base video with Kling 4.0 Flash using a text prompt and optional image or video references. Generate 720p output from 3 to 20 seconds. Combined input video duration must be 3 to 20 seconds.",
+      "endpoint": "https://api.higgsfield.ai/kling-video/v4.0-flash/video-edit",
+      "categoria": "video2video",
+      "tipo": "video",
+      "schema": {
+        "type": "object",
+        "required": [
+          "prompt",
+          "video_url"
+        ],
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "minLength": 1
+          },
+          "duration": {
+            "type": "integer",
+            "default": 10,
+            "maximum": 20,
+            "minimum": 3,
+            "description": "Requested output duration in seconds, from 3 to 20."
+          },
+          "image_url": {
+            "type": "string",
+            "format": "uri",
+            "minLength": 1
+          },
+          "video_url": {
+            "type": "string",
+            "format": "uri",
+            "minLength": 1
+          },
+          "image_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri",
+              "minLength": 1
+            },
+            "maxItems": 10
+          },
+          "resolution": {
+            "enum": [
+              "720p"
+            ],
+            "type": "string",
+            "default": "720p"
+          },
+          "video_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri",
+              "minLength": 1
+            },
+            "maxItems": 5
+          },
+          "aspect_ratio": {
+            "enum": [
+              "21:9",
+              "16:9",
+              "9:16",
+              "1:1",
+              "adaptive"
+            ],
+            "type": "string",
+            "default": "16:9"
+          }
+        },
+        "additionalProperties": false
+      },
+      "prezzo": "720p: $0.063 per billable second. Billable duration = output duration + max(total input video duration, output duration). Total input duration includes the base video and video references; explicit clips longer than 20 seconds are trimmed before measurement.\n\nA billable second is not an output second. With 10 seconds of output and up to 10 seconds of input, the billed duration is 20 seconds: $1.26 total before discounts, equivalent to $0.126 per output second. Longer input increases the total. The pricing API shows $0.063 per billable second."
+    },
+    {
+      "id": "sand/magi-2/image-to-video",
+      "nome": "MAGI-2",
+      "descrizione": "Animate a still image into a 1080p video, with an optional final frame to guide the ending. Add a prompt to describe the motion and choose a duration from 4 to 30 seconds, with optional generated audio.",
+      "endpoint": "https://api.higgsfield.ai/sand/magi-2/image-to-video",
+      "categoria": "image2video",
+      "tipo": "video",
+      "schema": {
+        "type": "object",
+        "required": [
+          "image_url"
+        ],
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "maximum": 4294967295,
+            "minimum": 0
+          },
+          "prompt": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 20000,
+            "minLength": 1
+          },
+          "duration": {
+            "type": "integer",
+            "default": 5,
+            "maximum": 30,
+            "minimum": 4
+          },
+          "image_url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://[^/\\s?#]+(?:[/?#]\\S*)?$",
+            "maxLength": 8192
+          },
+          "resolution": {
+            "enum": [
+              "1080p"
+            ],
+            "type": "string",
+            "default": "1080p"
+          },
+          "aspect_ratio": {
+            "enum": [
+              "21:9",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ],
+            "type": "string",
+            "default": "16:9"
+          },
+          "end_image_url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://[^/\\s?#]+(?:[/?#]\\S*)?$",
+            "maxLength": 8192
+          },
+          "generate_audio": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "prezzo": "USD 0.08/sec"
+    },
+    {
+      "id": "sand/magi-2/reference-to-video",
+      "nome": "MAGI-2",
+      "descrizione": "Use images, video clips, and audio as references for a new 1080p video. Add an optional text prompt and choose a duration from 4 to 30 seconds, with optional generated audio.",
+      "endpoint": "https://api.higgsfield.ai/sand/magi-2/reference-to-video",
+      "categoria": "image2video, video2video",
+      "tipo": "video",
+      "schema": {
+        "if": {
+          "properties": {
+            "image_urls": {
+              "maxItems": 0
+            },
+            "video_urls": {
+              "maxItems": 0
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "audio_urls"
+          ],
+          "properties": {
+            "audio_urls": {
+              "minItems": 1
+            }
+          }
+        },
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "maximum": 4294967295,
+            "minimum": 0
+          },
+          "prompt": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 20000,
+            "minLength": 1
+          },
+          "duration": {
+            "type": "integer",
+            "default": 5,
+            "maximum": 30,
+            "minimum": 4
+          },
+          "audio_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https://[^/\\s?#]+(?:[/?#]\\S*)?$",
+              "maxLength": 8192
+            },
+            "maxItems": 5
+          },
+          "image_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https://[^/\\s?#]+(?:[/?#]\\S*)?$",
+              "maxLength": 8192
+            },
+            "maxItems": 10
+          },
+          "resolution": {
+            "enum": [
+              "1080p"
+            ],
+            "type": "string",
+            "default": "1080p"
+          },
+          "video_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https://[^/\\s?#]+(?:[/?#]\\S*)?$",
+              "maxLength": 8192
+            },
+            "maxItems": 5
+          },
+          "aspect_ratio": {
+            "enum": [
+              "21:9",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ],
+            "type": "string",
+            "default": "16:9"
+          },
+          "generate_audio": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "prezzo": "USD 0.08/sec"
+    },
+    {
+      "id": "sand/magi-2/text-to-video",
+      "nome": "MAGI-2",
+      "descrizione": "Turn text prompts into 1080p videos with optional generated audio. Describe the scene and motion, then choose a duration from 4 to 30 seconds and one of six aspect ratios.",
+      "endpoint": "https://api.higgsfield.ai/sand/magi-2/text-to-video",
+      "categoria": "text2video",
+      "tipo": "video",
+      "schema": {
+        "type": "object",
+        "required": [
+          "prompt"
+        ],
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "maximum": 4294967295,
+            "minimum": 0
+          },
+          "prompt": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 20000,
+            "minLength": 1
+          },
+          "duration": {
+            "type": "integer",
+            "default": 5,
+            "maximum": 30,
+            "minimum": 4
+          },
+          "resolution": {
+            "enum": [
+              "1080p"
+            ],
+            "type": "string",
+            "default": "1080p"
+          },
+          "aspect_ratio": {
+            "enum": [
+              "21:9",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ],
+            "type": "string",
+            "default": "16:9"
+          },
+          "generate_audio": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "prezzo": null
+    },
+    {
+      "id": "minimax/h3-highspeed/image-to-video",
+      "nome": "MiniMax H3 Highspeed",
+      "descrizione": "Animate a first frame, a last frame or both with MiniMax H3 Highspeed. Use a prompt to guide motion and create 4–15 second videos at 480P or 768P for quick creative iteration.",
+      "endpoint": "https://api.higgsfield.ai/minimax/h3-highspeed/image-to-video",
+      "categoria": "image2video",
+      "tipo": "video",
+      "schema": {
+        "type": "object",
+        "anyOf": [
+          {
+            "required": [
+              "image_url"
+            ]
+          },
+          {
+            "required": [
+              "end_image_url"
+            ]
+          }
+        ],
+        "title": "MiniMax H3 Highspeed Image to Video",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "required": [
+          "prompt"
+        ],
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "title": "Prompt",
+            "pattern": "\\S",
+            "maxLength": 7000,
+            "minLength": 1
+          },
+          "duration": {
+            "type": "integer",
+            "title": "Duration",
+            "default": 5,
+            "maximum": 15,
+            "minimum": 4
+          },
+          "image_url": {
+            "type": "string",
+            "title": "First frame URL",
+            "format": "uri",
+            "minLength": 1
+          },
+          "resolution": {
+            "enum": [
+              "480P",
+              "768P"
+            ],
+            "type": "string",
+            "title": "Resolution",
+            "default": "768P"
+          },
+          "aspect_ratio": {
+            "enum": [
+              "auto",
+              "adaptive",
+              "21:9",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ],
+            "type": "string",
+            "title": "Aspect ratio",
+            "default": "auto"
+          },
+          "end_image_url": {
+            "type": "string",
+            "title": "Last frame URL",
+            "format": "uri",
+            "minLength": 1
+          },
+          "aigc_watermark": {
+            "type": "boolean",
+            "const": false,
+            "default": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "prezzo": null
+    },
+    {
+      "id": "minimax/h3-highspeed/reference-to-video",
+      "nome": "MiniMax H3 Highspeed",
+      "descrizione": "Create 4–15 second videos with MiniMax H3 Highspeed, guided by image, video and audio references. Combine up to 9 images, 3 video clips and 3 audio clips at 480P or 768P.",
+      "endpoint": "https://api.higgsfield.ai/minimax/h3-highspeed/reference-to-video",
+      "categoria": "image2video",
+      "tipo": "video",
+      "schema": {
+        "type": "object",
+        "anyOf": [
+          {
+            "required": [
+              "image_urls"
+            ],
+            "properties": {
+              "image_urls": {
+                "minItems": 1
+              }
+            }
+          },
+          {
+            "required": [
+              "video_urls"
+            ],
+            "properties": {
+              "video_urls": {
+                "minItems": 1
+              }
+            }
+          },
+          {
+            "required": [
+              "audio_urls"
+            ],
+            "properties": {
+              "audio_urls": {
+                "minItems": 1
+              }
+            }
+          }
+        ],
+        "title": "MiniMax H3 Highspeed Reference to Video",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "required": [
+          "prompt"
+        ],
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "title": "Prompt",
+            "pattern": "\\S",
+            "maxLength": 7000,
+            "minLength": 1
+          },
+          "duration": {
+            "type": "integer",
+            "title": "Duration",
+            "default": 5,
+            "maximum": 15,
+            "minimum": 4
+          },
+          "audio_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri",
+              "minLength": 1
+            },
+            "title": "Reference audio",
+            "default": [],
+            "maxItems": 3
+          },
+          "image_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri",
+              "minLength": 1
+            },
+            "title": "Reference images",
+            "default": [],
+            "examples": [
+              [
+                "https://example.com/reference.png"
+              ]
+            ],
+            "maxItems": 9
+          },
+          "resolution": {
+            "enum": [
+              "480P",
+              "768P"
+            ],
+            "type": "string",
+            "title": "Resolution",
+            "default": "768P"
+          },
+          "video_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri",
+              "minLength": 1
+            },
+            "title": "Reference videos",
+            "default": [],
+            "maxItems": 3
+          },
+          "aspect_ratio": {
+            "enum": [
+              "auto",
+              "adaptive",
+              "21:9",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ],
+            "type": "string",
+            "title": "Aspect ratio",
+            "default": "auto"
+          },
+          "aigc_watermark": {
+            "type": "boolean",
+            "const": false,
+            "default": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "prezzo": "480P: $0.04 per second of output video and prepared input video. 768P: $0.06 per second of output video and prepared input video. The first 5 reference images are included; each additional image costs $0.03. Audio references have no separate charge. Total = (output seconds + prepared input-video seconds) × the selected per-second rate + additional-image charges. Input-video duration is measured after preprocessing, which may trim or extend the clips."
+    },
+    {
+      "id": "minimax/h3-highspeed/text-to-video",
+      "nome": "MiniMax H3 Highspeed",
+      "descrizione": "Generate 4–15 second videos from text with MiniMax H3 Highspeed. Choose 480P or 768P and control the scene, motion and aspect ratio for quick creative iteration.",
+      "endpoint": "https://api.higgsfield.ai/minimax/h3-highspeed/text-to-video",
+      "categoria": "text2video",
+      "tipo": "video",
+      "schema": {
+        "type": "object",
+        "title": "MiniMax H3 Highspeed Text to Video",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "required": [
+          "prompt"
+        ],
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "title": "Prompt",
+            "pattern": "\\S",
+            "maxLength": 7000,
+            "minLength": 1
+          },
+          "duration": {
+            "type": "integer",
+            "title": "Duration",
+            "default": 5,
+            "maximum": 15,
+            "minimum": 4
+          },
+          "resolution": {
+            "enum": [
+              "480P",
+              "768P"
+            ],
+            "type": "string",
+            "title": "Resolution",
+            "default": "768P"
+          },
+          "aspect_ratio": {
+            "enum": [
+              "auto",
+              "adaptive",
+              "21:9",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ],
+            "type": "string",
+            "title": "Aspect ratio",
+            "default": "auto"
+          },
+          "aigc_watermark": {
+            "type": "boolean",
+            "const": false,
+            "default": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "prezzo": null
+    },
+    {
+      "id": "minimax/h3-lite/image-to-video",
+      "nome": "MiniMax H3 Lite",
+      "descrizione": "Animate a first frame, a last frame or both with MiniMax H3 Lite. Use a prompt to guide motion and create 4–15 second videos at 480P or 768P for affordable creative exploration.",
+      "endpoint": "https://api.higgsfield.ai/minimax/h3-lite/image-to-video",
+      "categoria": "image2video",
+      "tipo": "video",
+      "schema": {
+        "type": "object",
+        "anyOf": [
+          {
+            "required": [
+              "image_url"
+            ]
+          },
+          {
+            "required": [
+              "end_image_url"
+            ]
+          }
+        ],
+        "title": "MiniMax H3 Lite Image to Video",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "required": [
+          "prompt"
+        ],
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "title": "Prompt",
+            "pattern": "\\S",
+            "maxLength": 7000,
+            "minLength": 1
+          },
+          "duration": {
+            "type": "integer",
+            "title": "Duration",
+            "default": 5,
+            "maximum": 15,
+            "minimum": 4
+          },
+          "image_url": {
+            "type": "string",
+            "title": "First frame URL",
+            "format": "uri",
+            "minLength": 1
+          },
+          "resolution": {
+            "enum": [
+              "480P",
+              "768P"
+            ],
+            "type": "string",
+            "title": "Resolution",
+            "default": "768P"
+          },
+          "aspect_ratio": {
+            "enum": [
+              "auto",
+              "adaptive",
+              "21:9",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ],
+            "type": "string",
+            "title": "Aspect ratio",
+            "default": "16:9"
+          },
+          "end_image_url": {
+            "type": "string",
+            "title": "Last frame URL",
+            "format": "uri",
+            "minLength": 1
+          },
+          "aigc_watermark": {
+            "type": "boolean",
+            "const": false,
+            "default": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "prezzo": null
+    },
+    {
+      "id": "minimax/h3-lite/reference-to-video",
+      "nome": "MiniMax H3 Lite",
+      "descrizione": "Create 4–15 second videos with MiniMax H3 Lite, guided by image, video and audio references. Combine up to 9 images, 3 video clips and 3 audio clips at 480P or 768P.",
+      "endpoint": "https://api.higgsfield.ai/minimax/h3-lite/reference-to-video",
+      "categoria": "image2video",
+      "tipo": "video",
+      "schema": {
+        "type": "object",
+        "anyOf": [
+          {
+            "required": [
+              "image_urls"
+            ],
+            "properties": {
+              "image_urls": {
+                "minItems": 1
+              }
+            }
+          },
+          {
+            "required": [
+              "video_urls"
+            ],
+            "properties": {
+              "video_urls": {
+                "minItems": 1
+              }
+            }
+          },
+          {
+            "required": [
+              "audio_urls"
+            ],
+            "properties": {
+              "audio_urls": {
+                "minItems": 1
+              }
+            }
+          }
+        ],
+        "title": "MiniMax H3 Lite Reference to Video",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "required": [
+          "prompt"
+        ],
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "title": "Prompt",
+            "pattern": "\\S",
+            "maxLength": 7000,
+            "minLength": 1
+          },
+          "duration": {
+            "type": "integer",
+            "title": "Duration",
+            "default": 5,
+            "maximum": 15,
+            "minimum": 4
+          },
+          "audio_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri",
+              "minLength": 1
+            },
+            "title": "Reference audio",
+            "default": [],
+            "maxItems": 3
+          },
+          "image_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri",
+              "minLength": 1
+            },
+            "title": "Reference images",
+            "default": [],
+            "examples": [
+              [
+                "https://example.com/reference.png"
+              ]
+            ],
+            "maxItems": 9
+          },
+          "resolution": {
+            "enum": [
+              "480P",
+              "768P"
+            ],
+            "type": "string",
+            "title": "Resolution",
+            "default": "768P"
+          },
+          "video_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri",
+              "minLength": 1
+            },
+            "title": "Reference videos",
+            "default": [],
+            "maxItems": 3
+          },
+          "aspect_ratio": {
+            "enum": [
+              "21:9",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ],
+            "type": "string",
+            "title": "Aspect ratio",
+            "default": "16:9"
+          },
+          "aigc_watermark": {
+            "type": "boolean",
+            "const": false,
+            "default": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "prezzo": "480P: $0.025 per second of output video and prepared input video. 768P: $0.04 per second of output video and prepared input video. The first 5 reference images are included; each additional image costs $0.02. Audio references have no separate charge. Total = (output seconds + prepared input-video seconds) × the selected per-second rate + additional-image charges. Input-video duration is measured after preprocessing, which may trim or extend the clips."
+    },
+    {
+      "id": "minimax/h3-lite/text-to-video",
+      "nome": "MiniMax H3 Lite",
+      "descrizione": "Generate 4–15 second videos from text with MiniMax H3 Lite. Choose 480P or 768P and control the scene, motion and aspect ratio for affordable creative exploration.",
+      "endpoint": "https://api.higgsfield.ai/minimax/h3-lite/text-to-video",
+      "categoria": "text2video",
+      "tipo": "video",
+      "schema": {
+        "type": "object",
+        "title": "MiniMax H3 Lite Text to Video",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "required": [
+          "prompt"
+        ],
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "title": "Prompt",
+            "pattern": "\\S",
+            "maxLength": 7000,
+            "minLength": 1
+          },
+          "duration": {
+            "type": "integer",
+            "title": "Duration",
+            "default": 5,
+            "maximum": 15,
+            "minimum": 4
+          },
+          "resolution": {
+            "enum": [
+              "480P",
+              "768P"
+            ],
+            "type": "string",
+            "title": "Resolution",
+            "default": "768P"
+          },
+          "aspect_ratio": {
+            "enum": [
+              "auto",
+              "adaptive",
+              "21:9",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ],
+            "type": "string",
+            "title": "Aspect ratio",
+            "default": "16:9"
+          },
+          "aigc_watermark": {
+            "type": "boolean",
+            "const": false,
+            "default": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "prezzo": null
+    },
+    {
+      "id": "bytedance/seedance-2.0/image-to-video",
+      "nome": "Seedance 2.0",
+      "descrizione": "Generate videos from text with controls for duration, resolution, aspect ratio, and optional audio. Create polished multi-shot stories for ads, social content, and cinematic scenes",
+      "endpoint": "https://api.higgsfield.ai/bytedance/seedance-2.0/image-to-video",
+      "categoria": "image2video",
+      "tipo": "video",
+      "schema": {
+        "type": "object",
+        "required": [
+          "image_url"
+        ],
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Write your prompt here"
+          },
+          "duration": {
+            "type": "integer",
+            "default": 5,
+            "maximum": 15,
+            "minimum": 4
+          },
+          "image_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "resolution": {
+            "enum": [
+              "480p",
+              "720p",
+              "1080p",
+              "4k"
+            ],
+            "type": "string",
+            "default": "720p"
+          },
+          "end_image_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "generate_audio": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "prezzo": "Standard self-serve rates in USD per video second: 480p: $0.0804; 720p: $0.1735; 1080p: $0.4293; 4K: $0.8907. Total price = selected rate × output duration in seconds."
+    },
+    {
+      "id": "bytedance/seedance-2.0/reference-to-video",
+      "nome": "Seedance 2.0",
+      "descrizione": "Seedance 2.0 Reference to Video generates videos from images or existing videos, allowing customization of duration, resolution, aspect ratio, and audio inputs. It supports image-to-video and video-to-video transformations with optional audio generation.",
+      "endpoint": "https://api.higgsfield.ai/bytedance/seedance-2.0/reference-to-video",
+      "categoria": "image2video, video2video",
+      "tipo": "video",
+      "schema": {
+        "if": {
+          "required": [
+            "image_urls"
+          ]
+        },
+        "else": {
+          "required": [
+            "video_urls"
+          ]
+        },
+        "type": "object",
+        "required": [],
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Write your prompt here"
+          },
+          "duration": {
+            "type": "integer",
+            "default": 5,
+            "maximum": 15,
+            "minimum": 4
+          },
+          "audio_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "maxItems": 3,
+            "minItems": 1
+          },
+          "image_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "maxItems": 9,
+            "minItems": 1
+          },
+          "resolution": {
+            "enum": [
+              "480p",
+              "720p",
+              "1080p",
+              "4k"
+            ],
+            "type": "string",
+            "default": "720p"
+          },
+          "video_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "maxItems": 3,
+            "minItems": 1
+          },
+          "aspect_ratio": {
+            "enum": [
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16",
+              "21:9"
+            ],
+            "type": "string",
+            "default": "16:9"
+          },
+          "generate_audio": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "prezzo": "Standard self-serve rates in USD per second of generated video.\n\n- Without video input: 480p: $0.0804; 720p: $0.1735; 1080p: $0.4293; 4K: $0.8907.\n- With video input: 480p: $0.0991; 720p: $0.2128; 1080p: $0.5183; 4K: $1.0669.\n\nTotal price = selected rate × output duration in seconds. Input video duration is not added to the billed duration. Image or audio references alone use the rate without video input."
+    },
+    {
+      "id": "bytedance/seedance-2.0/text-to-video",
+      "nome": "Seedance 2.0",
+      "descrizione": "Creates 4K video from text or media references. Supports up to 15 seconds with optional sound.",
+      "endpoint": "https://api.higgsfield.ai/bytedance/seedance-2.0/text-to-video",
+      "categoria": "text2video",
+      "tipo": "video",
+      "schema": {
+        "type": "object",
+        "required": [
+          "prompt"
+        ],
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Write your prompt here"
+          },
+          "duration": {
+            "type": "integer",
+            "default": 5,
+            "maximum": 15,
+            "minimum": 4
+          },
+          "resolution": {
+            "enum": [
+              "480p",
+              "720p",
+              "1080p",
+              "4k"
+            ],
+            "type": "string",
+            "default": "720p"
+          },
+          "aspect_ratio": {
+            "enum": [
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16",
+              "21:9"
+            ],
+            "type": "string",
+            "default": "16:9"
+          },
+          "generate_audio": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "prezzo": "Standard self-serve rates in USD per video second: 480p: $0.0804; 720p: $0.1735; 1080p: $0.4293; 4K: $0.8907. Total price = selected rate × output duration in seconds."
+    },
+    {
+      "id": "bytedance/seedance-2.5/image-to-video",
+      "nome": "Seedance 2.5",
+      "descrizione": "Seedance 2.5 Image to Video generates videos from a single image URL with optional prompts, customizable duration, resolution, and output format. It supports adding an end image and generating audio to enhance the video output.",
+      "endpoint": "https://api.higgsfield.ai/bytedance/seedance-2.5/image-to-video",
+      "categoria": "image2video",
+      "tipo": "video",
+      "schema": {
+        "type": "object",
+        "required": [
+          "image_url"
+        ],
+        "properties": {
+          "draft": {
+            "type": "boolean",
+            "default": false,
+            "description": "Generate a 480p MP4 draft with standard bitrate for later finalization."
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Write your prompt here"
+          },
+          "duration": {
+            "type": "integer",
+            "default": 5,
+            "maximum": 30,
+            "minimum": 4
+          },
+          "image_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "resolution": {
+            "enum": [
+              "480p",
+              "720p",
+              "1080p"
+            ],
+            "type": "string",
+            "default": "720p"
+          },
+          "bitrate_mode": {
+            "enum": [
+              "standard",
+              "high"
+            ],
+            "type": "string",
+            "default": "high"
+          },
+          "end_image_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "generate_audio": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "prezzo": "Standard self-serve rates in USD per video second: 480p: $0.1177; 720p: $0.2647; 1080p: $0.6518. Total price = selected rate × output duration in seconds."
+    },
+    {
+      "id": "bytedance/seedance-2.5/reference-to-video",
+      "nome": "Seedance 2.5",
+      "descrizione": "Seedance 2.5 Reference to Video generates videos from images, videos, or audio inputs with customizable duration, resolution, aspect ratio, and output format. It supports image-to-video and video-to-video transformations, allowing creative control through prompts and audio integration.",
+      "endpoint": "https://api.higgsfield.ai/bytedance/seedance-2.5/reference-to-video",
+      "categoria": "image2video, video2video",
+      "tipo": "video",
+      "schema": {
+        "if": {
+          "required": [
+            "image_urls"
+          ]
+        },
+        "else": {
+          "if": {
+            "required": [
+              "video_urls"
+            ]
+          },
+          "else": {
+            "required": [
+              "audio_urls"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [],
+        "properties": {
+          "draft": {
+            "type": "boolean",
+            "default": false,
+            "description": "Generate a 480p MP4 draft with standard bitrate for later finalization."
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Write your prompt here"
+          },
+          "duration": {
+            "type": "integer",
+            "default": 5,
+            "maximum": 30,
+            "minimum": 4
+          },
+          "audio_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "maxItems": 10,
+            "minItems": 1
+          },
+          "image_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "maxItems": 30,
+            "minItems": 1
+          },
+          "resolution": {
+            "enum": [
+              "480p",
+              "720p",
+              "1080p"
+            ],
+            "type": "string",
+            "default": "720p"
+          },
+          "video_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "maxItems": 10,
+            "minItems": 1
+          },
+          "aspect_ratio": {
+            "enum": [
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16",
+              "21:9"
+            ],
+            "type": "string",
+            "default": "16:9"
+          },
+          "bitrate_mode": {
+            "enum": [
+              "standard",
+              "high"
+            ],
+            "type": "string",
+            "default": "high"
+          },
+          "generate_audio": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "prezzo": "Standard self-serve rates in USD per second of generated video.\n\n- Without video input: 480p: $0.1177; 720p: $0.2647; 1080p: $0.6518.\n- With video input: 480p: $0.1387; 720p: $0.3264; 1080p: $0.7858.\n\nTotal price = selected rate × output duration in seconds. Input video duration is not added to the billed duration. Image or audio references alone use the rate without video input."
+    },
+    {
+      "id": "bytedance/seedance-2.5/text-to-video",
+      "nome": "Seedance 2.5",
+      "descrizione": "Generates videos up to 30 seconds from text, image, video, or audio.",
+      "endpoint": "https://api.higgsfield.ai/bytedance/seedance-2.5/text-to-video",
+      "categoria": "text2video",
+      "tipo": "video",
+      "schema": {
+        "type": "object",
+        "required": [
+          "prompt"
+        ],
+        "properties": {
+          "draft": {
+            "type": "boolean",
+            "default": false,
+            "description": "Generate a 480p MP4 draft with standard bitrate for later finalization."
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Write your prompt here"
+          },
+          "duration": {
+            "type": "integer",
+            "default": 5,
+            "maximum": 30,
+            "minimum": 4
+          },
+          "resolution": {
+            "enum": [
+              "480p",
+              "720p",
+              "1080p"
+            ],
+            "type": "string",
+            "default": "720p"
+          },
+          "aspect_ratio": {
+            "enum": [
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16",
+              "21:9"
+            ],
+            "type": "string",
+            "default": "16:9"
+          },
+          "bitrate_mode": {
+            "enum": [
+              "standard",
+              "high"
+            ],
+            "type": "string",
+            "default": "high"
+          },
+          "output_format": {
+            "enum": [
+              "mp4",
+              "mov"
+            ],
+            "type": "string",
+            "default": "mp4"
+          },
+          "generate_audio": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "prezzo": "Standard self-serve rates in USD per video second: 480p: $0.1177; 720p: $0.2647; 1080p: $0.6518. Total price = selected rate × output duration in seconds."
+    },
+    {
+      "id": "bytedance/seedance-2.5/video-edit",
+      "nome": "Seedance 2.5",
+      "descrizione": "Generate videos from text, images, video, and audio references, with clips up to 30 seconds.",
+      "endpoint": "https://api.higgsfield.ai/bytedance/seedance-2.5/video-edit",
+      "categoria": "video2video",
+      "tipo": "video",
+      "schema": {
+        "type": "object",
+        "required": [
+          "prompt",
+          "video_url"
+        ],
+        "properties": {
+          "draft": {
+            "type": "boolean",
+            "default": false,
+            "description": "Generate a 480p MP4 draft with standard bitrate for later finalization."
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Write your prompt here"
+          },
+          "video_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "audio_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "maxItems": 10,
+            "minItems": 1
+          },
+          "image_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "maxItems": 30,
+            "minItems": 1
+          },
+          "resolution": {
+            "enum": [
+              "480p",
+              "720p",
+              "1080p"
+            ],
+            "type": "string",
+            "default": "720p"
+          },
+          "video_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "maxItems": 10,
+            "minItems": 1
+          },
+          "bitrate_mode": {
+            "enum": [
+              "standard",
+              "high"
+            ],
+            "type": "string",
+            "default": "high"
+          },
+          "generate_audio": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "prezzo": "Standard self-serve rates in USD per video second: 480p: $0.1387; 720p: $0.3264; 1080p: $0.7858. The edited video duration is determined from the primary input video and rounded up to a whole second. Total price = selected rate × that duration in seconds; input duration is not added again."
+    },
+    {
+      "id": "bytedance/seedance-2.5/video-extend",
+      "nome": "Seedance 2.5",
+      "descrizione": "Seedance 2.5 Video Extend generates extended video content from an input video URL and text prompt, supporting up to 30 seconds duration and optional audio or image inputs. It outputs videos in 480p or 720p resolution with mp4 or mov format, allowing control over audio generation and multiple media inputs.",
+      "endpoint": "https://api.higgsfield.ai/bytedance/seedance-2.5/video-extend",
+      "categoria": "video2video",
+      "tipo": "video",
+      "schema": {
+        "type": "object",
+        "required": [
+          "prompt",
+          "video_url"
+        ],
+        "properties": {
+          "draft": {
+            "type": "boolean",
+            "default": false,
+            "description": "Generate a 480p MP4 draft with standard bitrate for later finalization."
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Write your prompt here"
+          },
+          "duration": {
+            "type": "integer",
+            "default": 5,
+            "maximum": 30,
+            "minimum": 4
+          },
+          "video_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "audio_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "maxItems": 10,
+            "minItems": 1
+          },
+          "image_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "maxItems": 30,
+            "minItems": 1
+          },
+          "resolution": {
+            "enum": [
+              "480p",
+              "720p",
+              "1080p"
+            ],
+            "type": "string",
+            "default": "720p"
+          },
+          "video_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "maxItems": 10,
+            "minItems": 1
+          },
+          "bitrate_mode": {
+            "enum": [
+              "standard",
+              "high"
+            ],
+            "type": "string",
+            "default": "high"
+          },
+          "generate_audio": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "prezzo": "Standard self-serve rates in USD per video second: 480p: $0.1387; 720p: $0.3264; 1080p: $0.7858. Total price = selected rate × requested extension duration in seconds. The duration of the existing input video is not added to the billed duration."
+    },
+    {
+      "id": "alibaba/wan-3.0/image-to-video",
+      "nome": "Wan 3.0",
+      "descrizione": "Generate videos from a starting image with Wan 3.0.",
+      "endpoint": "https://api.higgsfield.ai/alibaba/wan-3.0/image-to-video",
+      "categoria": "image2video",
+      "tipo": "video",
+      "schema": {
+        "type": "object",
+        "title": "Wan 3.0 Image to Video",
+        "required": [
+          "prompt",
+          "image_url"
+        ],
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "title": "Seed",
+            "maximum": 2147483647,
+            "minimum": 0
+          },
+          "prompt": {
+            "type": "string",
+            "title": "Prompt",
+            "description": "Write your prompt here"
+          },
+          "duration": {
+            "type": "integer",
+            "title": "Duration (sec)",
+            "default": 5,
+            "maximum": 30,
+            "minimum": 2,
+            "description": "2-30 seconds."
+          },
+          "image_url": {
+            "type": "string",
+            "title": "First Frame",
+            "format": "uri"
+          },
+          "resolution": {
+            "enum": [
+              "480p",
+              "720p",
+              "1080p"
+            ],
+            "type": "string",
+            "title": "Resolution",
+            "default": "1080p"
+          },
+          "aspect_ratio": {
+            "enum": [
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16",
+              "adaptive"
+            ],
+            "type": "string",
+            "title": "Aspect Ratio",
+            "default": "adaptive"
+          },
+          "end_image_url": {
+            "type": "string",
+            "title": "Last Frame",
+            "format": "uri"
+          },
+          "generate_audio": {
+            "type": "boolean",
+            "title": "Sound",
+            "default": true
+          },
+          "enable_thinking": {
+            "type": "boolean",
+            "title": "Deep Thinking",
+            "default": false
+          }
+        }
+      },
+      "prezzo": "Standard self-serve rates in USD per video second: 480p: $0.0375; 720p: $0.0750; 1080p: $0.1500. Total price = selected rate × output duration in seconds."
+    },
+    {
+      "id": "alibaba/wan-3.0/reference-to-video",
+      "nome": "Wan 3.0",
+      "descrizione": "Generate videos guided by reference images with Wan 3.0.",
+      "endpoint": "https://api.higgsfield.ai/alibaba/wan-3.0/reference-to-video",
+      "categoria": "image2video",
+      "tipo": "video",
+      "schema": {
+        "type": "object",
+        "title": "Wan 3.0 Reference to Video",
+        "required": [
+          "prompt"
+        ],
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "title": "Seed",
+            "maximum": 2147483647,
+            "minimum": 0
+          },
+          "prompt": {
+            "type": "string",
+            "title": "Prompt",
+            "description": "Write your prompt here"
+          },
+          "duration": {
+            "type": "integer",
+            "title": "Duration (sec)",
+            "default": 5,
+            "maximum": 30,
+            "minimum": 2,
+            "description": "2-30 seconds."
+          },
+          "file_url": {
+            "type": "string",
+            "title": "Reference Document",
+            "format": "uri",
+            "description": "One document (docx/xlsx/pptx/pdf/md). Forces deep thinking."
+          },
+          "link_url": {
+            "type": "string",
+            "title": "Reference Web Page",
+            "format": "uri",
+            "description": "One public page. Forces deep thinking. Not combinable with file_url."
+          },
+          "audio_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "title": "Reference Audio",
+            "maxItems": 5,
+            "description": "Up to 5 files, 30s total. WAV or MP3."
+          },
+          "image_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "title": "Reference Images",
+            "maxItems": 10
+          },
+          "resolution": {
+            "enum": [
+              "480p",
+              "720p",
+              "1080p"
+            ],
+            "type": "string",
+            "title": "Resolution",
+            "default": "1080p"
+          },
+          "video_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "title": "Reference Videos",
+            "maxItems": 5,
+            "description": "Up to 5 clips, 30s total, each 1-30s."
+          },
+          "aspect_ratio": {
+            "enum": [
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16",
+              "adaptive"
+            ],
+            "type": "string",
+            "title": "Aspect Ratio",
+            "default": "adaptive"
+          },
+          "prompt_extend": {
+            "type": "boolean",
+            "title": "Prompt Expansion",
+            "default": false,
+            "description": "Enable Alibaba automatic prompt rewriting. Set false to disable it. Always enabled when file_url or link_url is provided."
+          },
+          "generate_audio": {
+            "type": "boolean",
+            "title": "Sound",
+            "default": true
+          },
+          "enable_thinking": {
+            "type": "boolean",
+            "title": "Deep Thinking",
+            "default": false
+          }
+        }
+      },
+      "prezzo": "Standard self-serve rates in USD per second of generated video.\n\n- Without video input: 480p: $0.0375; 720p: $0.0750; 1080p: $0.1500.\n- With video input: 480p: $0.0747; 720p: $0.1493; 1080p: $0.3011.\n\nTotal price = selected rate × output duration in seconds. Input video duration is not added to the billed duration."
+    },
+    {
+      "id": "alibaba/wan-3.0/text-to-video",
+      "nome": "Wan 3.0",
+      "descrizione": "Generates videos from text or images with native audio and adjustable duration up to 30 seconds.",
+      "endpoint": "https://api.higgsfield.ai/alibaba/wan-3.0/text-to-video",
+      "categoria": "text2video",
+      "tipo": "video",
+      "schema": {
+        "type": "object",
+        "title": "Wan 3.0 Text to Video",
+        "required": [
+          "prompt"
+        ],
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "title": "Seed",
+            "maximum": 2147483647,
+            "minimum": 0
+          },
+          "prompt": {
+            "type": "string",
+            "title": "Prompt",
+            "description": "Write your prompt here"
+          },
+          "duration": {
+            "type": "integer",
+            "title": "Duration (sec)",
+            "default": 5,
+            "maximum": 30,
+            "minimum": 2,
+            "description": "2-30 seconds."
+          },
+          "resolution": {
+            "enum": [
+              "480p",
+              "720p",
+              "1080p"
+            ],
+            "type": "string",
+            "title": "Resolution",
+            "default": "1080p"
+          },
+          "aspect_ratio": {
+            "enum": [
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16",
+              "adaptive"
+            ],
+            "type": "string",
+            "title": "Aspect Ratio",
+            "default": "adaptive"
+          },
+          "generate_audio": {
+            "type": "boolean",
+            "title": "Sound",
+            "default": true
+          },
+          "enable_thinking": {
+            "type": "boolean",
+            "title": "Deep Thinking",
+            "default": false
+          }
+        }
+      },
+      "prezzo": "Standard self-serve rates in USD per video second: 480p: $0.0375; 720p: $0.0750; 1080p: $0.1500. Total price = selected rate × output duration in seconds."
+    },
+    {
+      "id": "alibaba/wan-3.0-prime/image-to-video",
+      "nome": "Wan 3.0 Prime",
+      "descrizione": "Generate videos from a starting image with Wan 3.0 Prime.",
+      "endpoint": "https://api.higgsfield.ai/alibaba/wan-3.0-prime/image-to-video",
+      "categoria": "image2video",
+      "tipo": "video",
+      "schema": {
+        "type": "object",
+        "title": "Wan 3.0 Prime Image to Video",
+        "required": [
+          "prompt",
+          "image_url"
+        ],
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "title": "Seed",
+            "maximum": 2147483647,
+            "minimum": 0
+          },
+          "prompt": {
+            "type": "string",
+            "title": "Prompt",
+            "description": "Write your prompt here"
+          },
+          "duration": {
+            "type": "integer",
+            "title": "Duration (sec)",
+            "default": 5,
+            "maximum": 30,
+            "minimum": 2,
+            "description": "2-30 seconds."
+          },
+          "image_url": {
+            "type": "string",
+            "title": "First Frame",
+            "format": "uri"
+          },
+          "resolution": {
+            "enum": [
+              "480p",
+              "720p",
+              "1080p"
+            ],
+            "type": "string",
+            "title": "Resolution",
+            "default": "1080p"
+          },
+          "aspect_ratio": {
+            "enum": [
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16",
+              "adaptive"
+            ],
+            "type": "string",
+            "title": "Aspect Ratio",
+            "default": "adaptive"
+          },
+          "end_image_url": {
+            "type": "string",
+            "title": "Last Frame",
+            "format": "uri"
+          },
+          "generate_audio": {
+            "type": "boolean",
+            "title": "Sound",
+            "default": true
+          },
+          "enable_thinking": {
+            "type": "boolean",
+            "title": "Deep Thinking",
+            "default": false
+          }
+        }
+      },
+      "prezzo": "Standard self-serve rates in USD per video second: 480p: $0.0510; 720p: $0.1050; 1080p: $0.2100. Total price = selected rate × output duration in seconds."
+    },
+    {
+      "id": "alibaba/wan-3.0-prime/reference-to-video",
+      "nome": "Wan 3.0 Prime",
+      "descrizione": "Generate videos guided by reference images with Wan 3.0 Prime.",
+      "endpoint": "https://api.higgsfield.ai/alibaba/wan-3.0-prime/reference-to-video",
+      "categoria": "image2video",
+      "tipo": "video",
+      "schema": {
+        "type": "object",
+        "title": "Wan 3.0 Prime Reference to Video",
+        "required": [
+          "prompt"
+        ],
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "title": "Seed",
+            "maximum": 2147483647,
+            "minimum": 0
+          },
+          "prompt": {
+            "type": "string",
+            "title": "Prompt",
+            "description": "Write your prompt here"
+          },
+          "duration": {
+            "type": "integer",
+            "title": "Duration (sec)",
+            "default": 5,
+            "maximum": 30,
+            "minimum": 2,
+            "description": "2-30 seconds."
+          },
+          "file_url": {
+            "type": "string",
+            "title": "Reference Document",
+            "format": "uri",
+            "description": "One document (docx/xlsx/pptx/pdf/md). Forces deep thinking."
+          },
+          "link_url": {
+            "type": "string",
+            "title": "Reference Web Page",
+            "format": "uri",
+            "description": "One public page. Forces deep thinking. Not combinable with file_url."
+          },
+          "audio_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "title": "Reference Audio",
+            "maxItems": 5,
+            "description": "Up to 5 files, 30s total. WAV or MP3."
+          },
+          "image_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "title": "Reference Images",
+            "maxItems": 10
+          },
+          "resolution": {
+            "enum": [
+              "480p",
+              "720p",
+              "1080p"
+            ],
+            "type": "string",
+            "title": "Resolution",
+            "default": "1080p"
+          },
+          "video_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "title": "Reference Videos",
+            "maxItems": 5,
+            "description": "Up to 5 clips, 30s total, each 1-30s."
+          },
+          "aspect_ratio": {
+            "enum": [
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16",
+              "adaptive"
+            ],
+            "type": "string",
+            "title": "Aspect Ratio",
+            "default": "adaptive"
+          },
+          "prompt_extend": {
+            "type": "boolean",
+            "title": "Prompt Expansion",
+            "default": false,
+            "description": "Enable Alibaba automatic prompt rewriting. Set false to disable it. Always enabled when file_url or link_url is provided."
+          },
+          "generate_audio": {
+            "type": "boolean",
+            "title": "Sound",
+            "default": true
+          },
+          "enable_thinking": {
+            "type": "boolean",
+            "title": "Deep Thinking",
+            "default": false
+          }
+        }
+      },
+      "prezzo": "Standard self-serve rates in USD per second of generated video.\n\n- Without video input: 480p: $0.0510; 720p: $0.1050; 1080p: $0.2100.\n- With video input: 480p: $0.1013; 720p: $0.2084; 1080p: $0.4341.\n\nTotal price = selected rate × output duration in seconds. Input video duration is not added to the billed duration."
+    },
+    {
+      "id": "alibaba/wan-3.0-prime/text-to-video",
+      "nome": "Wan 3.0 Prime",
+      "descrizione": "Generates videos from text or media references with fast processing and clips up to 30 seconds.",
+      "endpoint": "https://api.higgsfield.ai/alibaba/wan-3.0-prime/text-to-video",
+      "categoria": "text2video",
+      "tipo": "video",
+      "schema": {
+        "type": "object",
+        "title": "Wan 3.0 Prime Text to Video",
+        "required": [
+          "prompt"
+        ],
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "title": "Seed",
+            "maximum": 2147483647,
+            "minimum": 0
+          },
+          "prompt": {
+            "type": "string",
+            "title": "Prompt",
+            "description": "Write your prompt here"
+          },
+          "duration": {
+            "type": "integer",
+            "title": "Duration (sec)",
+            "default": 5,
+            "maximum": 30,
+            "minimum": 2,
+            "description": "2-30 seconds."
+          },
+          "resolution": {
+            "enum": [
+              "480p",
+              "720p",
+              "1080p"
+            ],
+            "type": "string",
+            "title": "Resolution",
+            "default": "1080p"
+          },
+          "aspect_ratio": {
+            "enum": [
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16",
+              "adaptive"
+            ],
+            "type": "string",
+            "title": "Aspect Ratio",
+            "default": "adaptive"
+          },
+          "generate_audio": {
+            "type": "boolean",
+            "title": "Sound",
+            "default": true
+          },
+          "enable_thinking": {
+            "type": "boolean",
+            "title": "Deep Thinking",
+            "default": false
+          }
+        }
+      },
+      "prezzo": "Standard self-serve rates in USD per video second: 480p: $0.0510; 720p: $0.1050; 1080p: $0.2100. Total price = selected rate × output duration in seconds."
+    }
+  ]
+}
