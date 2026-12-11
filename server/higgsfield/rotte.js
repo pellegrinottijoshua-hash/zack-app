@@ -6,7 +6,7 @@
  */
 import { createReadStream } from 'node:fs';
 import { readFileSync } from 'node:fs';
-import { rm, stat } from 'node:fs/promises';
+import { readFile, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { creaClient as creaClientVero } from './client.js';
 import { registraRichiesta, leggiAsset, aggiornaAsset, scaricaUscite, elencaGalleria, idValido } from './galleria.js';
@@ -82,7 +82,7 @@ export async function rotteHiggsfield(
 
   app.post('/api/hf/stima', async (req) => {
     const { id } = scheda(req.body?.modello);
-    return { usd: await client().stima(id, parametriDi(req.body)) };
+    return client().stima(id, parametriDi(req.body));
   });
 
   app.post('/api/hf/carica', async (req) => {
@@ -152,19 +152,36 @@ export async function rotteHiggsfield(
     return { ok: true };
   });
 
+  /** Il nome di un file della galleria, controllato: niente percorsi, solo `<id>-<n>.<ext>`. */
+  function fileDellaGalleria(nome) {
+    const m = /^([a-z0-9]+-[a-f0-9]{6})-\d+\.([a-z0-9]{2,5})$/.exec(String(nome ?? ''));
+    if (!m || !idValido(m[1])) throw errore(400, 'nome', 'Nome di file non valido.');
+    return { pieno: path.join(generati, m[0]), estensione: m[2] };
+  }
+
+  // Un asset della galleria rientra in Crea (primo fotogramma, reference):
+  // Higgsfield vuole un indirizzo suo, quindi il file si ricarica.
+  app.post('/api/hf/riusa', async (req) => {
+    const { pieno, estensione } = fileDellaGalleria(req.body?.nome);
+    let dati;
+    try {
+      dati = await readFile(pieno);
+    } catch {
+      throw errore(404, 'file', 'File non trovato.');
+    }
+    return { url: await client().carica(dati, TIPO_FILE[estensione] ?? 'application/octet-stream') };
+  });
+
   /** I file della galleria, con le richieste parziali: Safari non suona un video senza. */
   app.get('/api/hf/file/:nome', async (req, reply) => {
-    const { nome } = req.params;
-    const m = /^([a-z0-9]+-[a-f0-9]{6})-\d+\.([a-z0-9]{2,5})$/.exec(nome);
-    if (!m || !idValido(m[1])) throw errore(400, 'nome', 'Nome di file non valido.');
-    const pieno = path.join(generati, nome);
+    const { pieno, estensione } = fileDellaGalleria(req.params.nome);
     let info;
     try {
       info = await stat(pieno);
     } catch {
       throw errore(404, 'file', 'File non trovato.');
     }
-    reply.header('Accept-Ranges', 'bytes').type(TIPO_FILE[m[2]] ?? 'application/octet-stream');
+    reply.header('Accept-Ranges', 'bytes').type(TIPO_FILE[estensione] ?? 'application/octet-stream');
     const r = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? '');
     if (r && (r[1] || r[2])) {
       const inizio = r[1] ? Number(r[1]) : Math.max(0, info.size - Number(r[2]));

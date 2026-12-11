@@ -18,7 +18,7 @@ function hfFinto() {
   let giri = 0;
   return {
     visti,
-    stima: async (m, p) => (visti.push(['stima', m, p]), 0.012),
+    stima: async (m, p) => (visti.push(['stima', m, p]), { usd: 0.012, listino: null }),
     genera: async (m, p, k) => (visti.push(['genera', m, p, k]), { requestId: 'req-1', stato: 'queued' }),
     stato: async () =>
       giri++ === 0
@@ -89,7 +89,7 @@ test('il giro intero: stima → genera → in corso → pronto, e il file si ser
   const b = await banco();
   try {
     const stima = await b.app.inject({ method: 'POST', url: '/api/hf/stima', payload: { modello: 'z-image/turbo', parametri: { prompt: 'Zack' } } });
-    assert.deepEqual(stima.json(), { usd: 0.012 });
+    assert.deepEqual(stima.json(), { usd: 0.012, listino: null });
 
     const gen = await b.app.inject({
       method: 'POST',
@@ -122,6 +122,13 @@ test('il giro intero: stima → genera → in corso → pronto, e il file si ser
     const parte = await b.app.inject({ url: `/api/hf/file/${pronto.file[0].nome}`, headers: { range: 'bytes=1-' } });
     assert.equal(parte.statusCode, 206);
     assert.equal(parte.body, 'NG');
+
+    // Un'immagine della galleria torna su Higgsfield per diventare il primo fotogramma.
+    const riusa = await b.app.inject({ method: 'POST', url: '/api/hf/riusa', payload: { nome: pronto.file[0].nome } });
+    assert.deepEqual(riusa.json(), { url: 'https://cdn/in.png' });
+    assert.deepEqual(b.finto.visti.at(-1), ['carica', 3, 'image/png']);
+    const fuori = await b.app.inject({ method: 'POST', url: '/api/hf/riusa', payload: { nome: '../.env.local' } });
+    assert.equal(fuori.statusCode, 400);
 
     const galleria = (await b.app.inject('/api/hf/galleria')).json();
     assert.deepEqual(galleria.map((a) => a.id), [id]);

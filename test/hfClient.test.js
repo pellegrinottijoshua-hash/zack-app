@@ -20,10 +20,18 @@ test('senza credenziali il client non nasce: chiave-mancante, 503', () => {
   }
 });
 
-test('stima: POST /estimate/<modello> con la chiave, torna un numero', async () => {
-  const f = finto({ json: { usd: '0.094' } });
+test('stima: i video arrivano col listino al secondo, e il conto si fa qui', async () => {
+  const listino = 'Standard self-serve rates in USD per video second: 480p: $0.1177; 720p: $0.2647. Total price = selected rate × output duration in seconds.';
+  const f = finto({ json: { type: 'description', pricing_description: listino } }, { json: { type: 'description', pricing_description: listino } });
   const hf = creaClient({ credenziali: 'id:segreto', fetch: f });
-  assert.equal(await hf.stima('bytedance/seedance-2.5/text-to-video', { prompt: 'x' }), 0.094);
+  assert.deepEqual(await hf.stima('m', { resolution: '720p', duration: 5 }), { usd: 1.3235, listino });
+  assert.deepEqual(await hf.stima('m', { resolution: '720p' }), { usd: null, listino });
+});
+
+test('stima: POST /estimate/<modello> con la chiave, torna la cifra', async () => {
+  const f = finto({ json: { type: 'estimate', usd: '0.094' } });
+  const hf = creaClient({ credenziali: 'id:segreto', fetch: f });
+  assert.deepEqual(await hf.stima('bytedance/seedance-2.5/text-to-video', { prompt: 'x' }), { usd: 0.094, listino: null });
   const [c] = f.chiamate;
   assert.equal(c.url, 'https://api.higgsfield.ai/estimate/bytedance/seedance-2.5/text-to-video');
   assert.equal(c.method, 'POST');

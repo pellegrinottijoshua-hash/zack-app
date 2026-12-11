@@ -24,6 +24,7 @@ export const api = {
   stato: (id) => chiama(`/api/hf/stato/${id}`),
   galleria: () => chiama('/api/hf/galleria'),
   elimina: (id) => chiama(`/api/hf/asset/${id}`, { method: 'DELETE' }),
+  riusa: (nome) => chiama('/api/hf/riusa', json('POST', { nome })),
   carica(file) {
     const dati = new FormData();
     dati.append('file', file);

@@ -35,13 +35,13 @@ const ETICHETTE = {
   negative_prompt: 'Da evitare',
   aspect_ratio: 'Formato',
   resolution: 'Risoluzione',
-  duration: 'Durata (s)',
+  duration: 'Durata',
   generate_audio: 'Audio',
-  image_url: 'Immagine',
-  image_urls: 'Immagini',
+  image_url: 'Immagine di partenza',
+  image_urls: 'Reference',
   end_image_url: 'Ultimo fotogramma',
-  video_url: 'Video',
-  video_urls: 'Video',
+  video_url: 'Video di partenza',
+  video_urls: 'Video di riferimento',
   audio_urls: 'Audio di riferimento',
   file_url: 'Documento',
   link_url: 'Pagina web',
@@ -68,6 +68,58 @@ const VARIANTI = {
 /** Il nome breve dell'endpoint: «da testo», «con reference»… vuoto se non dice niente. */
 export function variante(id) {
   return VARIANTI[id.slice(id.lastIndexOf('/') + 1)] ?? '';
+}
+
+/** L'ordine delle modalità dentro una famiglia: si parte dal testo, poi l'immagine, poi il resto. */
+const ORDINE_MODI = [
+  'text-to-video',
+  'image-to-video',
+  'reference-to-video',
+  'video-extend',
+  'video-edit',
+  'text-to-image',
+  'standard',
+  'image-to-image',
+  'edit',
+];
+const rangoModo = (id) => {
+  const i = ORDINE_MODI.indexOf(id.slice(id.lastIndexOf('/') + 1));
+  return i < 0 ? ORDINE_MODI.length : i;
+};
+
+/** L'etichetta della linguetta di una modalità: «Da testo», «Con reference»… */
+export function etichettaModo(id) {
+  const v = variante(id) || 'da testo';
+  return v.charAt(0).toUpperCase() + v.slice(1);
+}
+
+/**
+ * I modelli a famiglie, come su Higgsfield: si sceglie «Seedance 2.5», poi la
+ * modalità (da testo, da immagine…). Una famiglia è lo stesso nome e lo
+ * stesso tipo; l'ordine è quello del catalogo.
+ */
+export function famiglie(modelli) {
+  const mappa = new Map();
+  for (const m of modelli) {
+    const chiave = `${m.tipo}|${m.nome}`;
+    if (!mappa.has(chiave)) mappa.set(chiave, { chiave, nome: m.nome, tipo: m.tipo, descrizione: m.descrizione, modi: [] });
+    mappa.get(chiave).modi.push(m);
+  }
+  const tutte = [...mappa.values()];
+  for (const f of tutte) {
+    f.modi.sort((a, b) => rangoModo(a.id) - rangoModo(b.id));
+    // La descrizione della modalità di partenza: «da testo» dice cos'è il modello.
+    f.descrizione = f.modi[0].descrizione;
+  }
+  return tutte;
+}
+
+/** Il campo dove va un'immagine presa dalla galleria: il primo fotogramma o una reference. */
+export function postoPerImmagine(campi, scopo = 'reference') {
+  const immagini = campi.filter((c) => c.tipo === 'media' && c.media === 'image' && c.nome !== 'end_image_url');
+  const singolo = immagini.find((c) => !c.multiplo);
+  const multiplo = immagini.find((c) => c.multiplo);
+  return scopo === 'anima' ? (singolo ?? multiplo ?? null) : (multiplo ?? singolo ?? null);
 }
 
 const umano = (nome) => nome.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());

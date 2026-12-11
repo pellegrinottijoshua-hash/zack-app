@@ -1,16 +1,22 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { fileUrl, usd } from './api.js';
-import { variante } from './campi.js';
+import { attesaDi, voltoDi } from './zack.js';
 
-const ATTESA = { 'in-coda': 'In coda su Higgsfield', 'in-corso': 'In lavorazione' };
+const fermo = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** «16:9» → 16/9, per tenere il posto con la forma giusta mentre si aspetta. */
-function proporzione(asset) {
+/** «16:9» → «16 / 9», per tenere il posto con la forma giusta mentre si aspetta. */
+export function proporzione(asset) {
   const m = /^(\d+):(\d+)$/.exec(asset.parametri?.aspect_ratio ?? '');
   return m ? `${m[1]} / ${m[2]}` : '1 / 1';
 }
 
-function Trascorso({ da }) {
+/** Larghezza su altezza: serve al flusso per mettere ogni scheda nella colonna più corta. */
+export function rapporto(asset) {
+  const m = /^(\d+):(\d+)$/.exec(asset.parametri?.aspect_ratio ?? '');
+  return m ? Number(m[1]) / Number(m[2]) : 1;
+}
+
+export function Trascorso({ da }) {
   const [ora, setOra] = useState(Date.now());
   useEffect(() => {
     const t = setInterval(() => setOra(Date.now()), 1000);
@@ -20,82 +26,126 @@ function Trascorso({ da }) {
   return <span className="st-trascorso">{`${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`}</span>;
 }
 
-function Media({ file, asset }) {
-  const src = fileUrl(file.nome);
-  if (file.tipo === 'video') return <video src={src} controls playsInline preload="metadata" />;
-  if (file.tipo === 'audio') return <audio src={src} controls preload="metadata" />;
-  if (file.tipo === 'image') {
-    return (
-      <a href={src} target="_blank" rel="noreferrer">
-        <img src={src} alt={asset.prompt || asset.nomeModello} loading="lazy" />
-      </a>
-    );
-  }
+const maiuscola = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** Mentre Higgsfield lavora: il personaggio del modello, in 3D, in loop. */
+function Attesa({ asset }) {
+  const v = voltoDi(asset.nomeModello);
+  const { video, poster } = attesaDi(v.personaggio);
+  const quante = Number(asset.parametri?.batch_size) > 1 ? ` · ×${asset.parametri.batch_size}` : '';
   return (
-    <a href={src} download>
-      {file.nome}
-    </a>
+    <div className="st-tessera-attesa" style={{ aspectRatio: proporzione(asset) }}>
+      {fermo() ? <img src={poster} alt="" /> : <video src={video} poster={poster} autoPlay muted loop playsInline aria-hidden="true" />}
+      <p className="st-tessera-stato" role="status">
+        <span className="st-punto" aria-hidden="true" />
+        {asset.stato === 'in-coda' ? 'In coda' : `${maiuscola(v.nomePersonaggio)} ci lavora`}
+        {quante} · <Trascorso da={asset.creatoIl} />
+      </p>
+    </div>
   );
 }
 
-/** Un asset: l'attesa, il risultato o il perché non c'è. */
-export default function Scheda({ asset, onRifai, onElimina, onRiprova }) {
-  const inAttesa = asset.stato === 'in-coda' || asset.stato === 'in-corso';
-  const data = new Date(asset.creatoIl).toLocaleString('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-  return (
-    <article className={`st-scheda st-scheda--${asset.stato}`} aria-busy={inAttesa}>
-      {asset.stato === 'pronto' ? (
-        <div className={`st-scheda-media${asset.file.length > 1 ? ' st-scheda-media--tante' : ''}`}>
-          {asset.file.map((f) => (
-            <Media key={f.nome} file={f} asset={asset} />
-          ))}
-        </div>
-      ) : (
-        <div className="st-scheda-vuota" style={{ aspectRatio: proporzione(asset) }}>
-          {inAttesa ? (
-            <p>
-              <span className="st-punto" aria-hidden="true" />
-              {ATTESA[asset.stato]} · <Trascorso da={asset.creatoIl} />
-            </p>
-          ) : (
-            <p>{asset.stato === 'da-scaricare' ? 'Pronto su Higgsfield, non ancora qui' : 'Non riuscita'}</p>
-          )}
-        </div>
-      )}
-      <div className="st-scheda-testo">
-        <p className="st-scheda-modello">
-          {asset.nomeModello} <span>{variante(asset.modello)}</span>
-        </p>
-        {asset.prompt && (
-          <p className="st-scheda-prompt" title={asset.prompt}>
-            {asset.prompt}
-          </p>
+/**
+ * Una scheda del flusso: un file pronto, un'attesa, o il perché non c'è.
+ * Un asset con quattro immagini dà quattro schede.
+ */
+export default function Scheda({ voce, indice = 0, onApri, onRifai, onElimina, onRiprova, onUsa }) {
+  const { asset, file } = voce;
+  const video = useRef(null);
+  const v = voltoDi(asset.nomeModello);
+  const stile = { '--ritardo': `${Math.min(indice, 14) * 35}ms` };
+
+  if (!file) {
+    const inAttesa = asset.stato === 'in-coda' || asset.stato === 'in-corso';
+    return (
+      <article className={`st-tessera st-tessera--${asset.stato}`} style={stile} aria-busy={inAttesa}>
+        {inAttesa ? (
+          <Attesa asset={asset} />
+        ) : (
+          <div className="st-tessera-vuota" style={{ aspectRatio: proporzione(asset) }}>
+            <img className="st-tessera-occhi" src="/zack/studio/logo/occhi-nero-dispiaciuto.svg" alt="" />
+            <p>{asset.stato === 'da-scaricare' ? 'Pronto su Higgsfield, non ancora qui.' : (asset.errore ?? 'Non riuscita.')}</p>
+            <div className="st-tessera-bottoni">
+              {asset.stato === 'da-scaricare' && (
+                <button type="button" onClick={() => onRiprova(asset)}>
+                  Riprova a scaricare
+                </button>
+              )}
+              <button type="button" onClick={() => onRifai(asset)}>
+                Rifai
+              </button>
+              {!inAttesa && (
+                <button type="button" onClick={() => onElimina(asset)}>
+                  Elimina
+                </button>
+              )}
+            </div>
+          </div>
         )}
-        <p className="st-scheda-meta">
-          <time dateTime={asset.creatoIl}>{data}</time>
-          {asset.prezzoStimato != null && asset.stato !== 'fallito' && <span>{usd(asset.prezzoStimato)}</span>}
+        <p className="st-tessera-didascalia">
+          <img src={v.immagine} alt="" width="20" height="20" />
+          {asset.nomeModello}
         </p>
-        {asset.errore && <p className="st-errore">{asset.errore}</p>}
-        <div className="st-azioni">
-          {asset.stato === 'pronto' &&
-            asset.file.map((f, i) => (
-              <a key={f.nome} href={fileUrl(f.nome)} download>
-                {asset.file.length > 1 ? `Scarica ${i + 1}` : 'Scarica'}
-              </a>
-            ))}
-          {asset.stato === 'da-scaricare' && (
-            <button type="button" onClick={() => onRiprova(asset)}>
-              Riprova a scaricare
+      </article>
+    );
+  }
+
+  const src = fileUrl(file.nome);
+  const assoluto = () => new URL(src, location.href).href;
+  return (
+    <article
+      className="st-tessera st-tessera--pronto"
+      style={stile}
+      onMouseEnter={() => !fermo() && video.current?.play().catch(() => {})}
+      onMouseLeave={() => {
+        if (!video.current) return;
+        video.current.pause();
+        video.current.currentTime = 0.1;
+      }}
+    >
+      <button
+        type="button"
+        className="st-tessera-media"
+        onClick={() => onApri(voce)}
+        draggable
+        onDragStart={(e) => {
+          // Si trascina nelle caselle di Crea: primo fotogramma, reference.
+          e.dataTransfer.setData('text/uri-list', assoluto());
+          e.dataTransfer.setData('text/plain', assoluto());
+        }}
+        aria-label={`Apri ${file.tipo === 'video' ? 'il video' : "l'immagine"}: ${asset.prompt || asset.nomeModello}`}
+      >
+        {file.tipo === 'video' ? (
+          <video ref={video} src={`${src}#t=0.1`} muted loop playsInline preload="metadata" />
+        ) : file.tipo === 'image' ? (
+          <img src={src} alt="" loading="lazy" draggable="false" />
+        ) : (
+          <span className="st-tessera-file">{file.nome}</span>
+        )}
+        {file.tipo === 'video' && (
+          <span className="st-bollino" aria-hidden="true">
+            ▶ {asset.parametri?.duration ? `${asset.parametri.duration} s` : 'video'}
+          </span>
+        )}
+      </button>
+      <div className="st-tessera-velo">
+        <p>
+          <img src={v.immagine} alt="" width="22" height="22" />
+          <span>{asset.nomeModello}</span>
+          {asset.prezzoStimato != null && <strong>{usd(asset.prezzoStimato)}</strong>}
+        </p>
+        <div className="st-tessera-bottoni">
+          <a href={src} download>
+            Scarica
+          </a>
+          {file.tipo === 'image' && (
+            <button type="button" onClick={() => onUsa(asset, file, 'anima')}>
+              Anima
             </button>
           )}
           <button type="button" onClick={() => onRifai(asset)}>
             Rifai
           </button>
-          {!inAttesa && (
-            <button type="button" onClick={() => onElimina(asset)}>
-              Elimina
-            </button>
-          )}
         </div>
       </div>
     </article>

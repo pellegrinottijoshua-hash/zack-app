@@ -1,8 +1,8 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
-import { api, usd } from './api.js';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { api, fileUrl, usd } from './api.js';
 import Crea from './Crea.jsx';
-import Galleria from './Galleria.jsx';
 import Modelli from './Modelli.jsx';
+import Occhi from './Occhi.jsx';
 
 // Lo scontorno porta con sé il modello ONNX e il foglio della home: si carica
 // solo quando si apre la sua scheda.
@@ -10,7 +10,6 @@ const Scontorna = lazy(() => import('./Scontorna.jsx'));
 
 const SCHEDE = [
   ['crea', 'Crea'],
-  ['galleria', 'Galleria'],
   ['modelli', 'Modelli'],
   ['scontorna', 'Scontorna'],
 ];
@@ -33,6 +32,17 @@ export default function Studio() {
   const [assets, setAssets] = useState([]);
   const [errore, setErrore] = useState('');
   const [bozza, setBozza] = useState(null);
+
+  // Gli occhi del logo: annoiato per canone, concentrato mentre si genera,
+  // stelle quando arriva qualcosa, i dollari sul tasto che costa.
+  const [lampo, setLampo] = useState(null);
+  const [sopraGenera, setSopraGenera] = useState(false);
+  const tLampo = useRef(null);
+  const lampeggia = useCallback((espressione, ms = 2600) => {
+    setLampo(espressione);
+    clearTimeout(tLampo.current);
+    tLampo.current = setTimeout(() => setLampo(null), ms);
+  }, []);
 
   useEffect(() => {
     Promise.all([api.catalogo(), api.galleria()])
@@ -62,10 +72,12 @@ export default function Studio() {
     if (!attesi.length || !chiave) return;
     const t = setTimeout(async () => {
       const nuovi = await Promise.all(attesi.map((a) => api.stato(a.id).catch(() => a)));
+      if (nuovi.some((n) => n.stato === 'fallito')) lampeggia('dispiaciuto', 3500);
+      else if (nuovi.some((n) => n.stato === 'pronto')) lampeggia('stelle');
       setAssets((prima) => prima.map((p) => nuovi.find((n) => n.id === p.id) ?? p));
     }, attesaPer(attesi));
     return () => clearTimeout(t);
-  }, [attesi, chiave]);
+  }, [attesi, chiave, lampeggia]);
 
   const azioni = useMemo(
     () => ({
@@ -74,17 +86,31 @@ export default function Studio() {
         vaiA('crea');
       },
       onElimina: async (a) => {
-        if (!window.confirm(`Eliminare questo asset? ${a.file.length ? 'I file spariscono dal disco.' : ''}`)) return;
+        if (!window.confirm(`Eliminare questo asset? ${a.file.length ? 'I file spariscono dal disco.' : ''}`)) return false;
         try {
           await api.elimina(a.id);
           setAssets((prima) => prima.filter((x) => x.id !== a.id));
+          return true;
         } catch (e) {
           window.alert(e.message);
+          return false;
         }
       },
       onRiprova: async (a) => {
         const nuovo = await api.stato(a.id).catch(() => null);
         if (nuovo) setAssets((prima) => prima.map((x) => (x.id === nuovo.id ? nuovo : x)));
+      },
+      // Un'immagine della galleria torna su Higgsfield e finisce in Crea.
+      onUsa: async (asset, file, scopo) => {
+        try {
+          const { url } = await api.riusa(file.nome);
+          setBozza({ immagine: { url, src: fileUrl(file.nome), nome: file.nome }, scopo });
+          vaiA('crea');
+          return true;
+        } catch (e) {
+          window.alert(e.message);
+          return false;
+        }
       },
     }),
     [vaiA],
@@ -98,14 +124,17 @@ export default function Studio() {
       setErrore(`Preferenze non salvate: ${e.message}`);
     }
   }, []);
+  const nuovo = useCallback((a) => setAssets((prima) => [a, ...prima]), []);
 
   const spesa = assets.filter((a) => a.stato !== 'fallito').reduce((s, a) => s + (a.prezzoStimato ?? 0), 0);
+  const umore = lampo ?? (sopraGenera ? 'soldi' : attesi.length ? 'concentrato' : 'annoiato');
 
   return (
     <div className="st">
       <header className="st-testa">
         <a className="st-marchio" href="/" aria-label="Zack App, la home">
-          <img src="/zack/tasto-zack-600.webp" alt="" width="84" height="48" />
+          <Occhi espressione={umore} />
+          <img className="st-scritta" src="/zack/studio/logo/scritta.svg" alt="" />
         </a>
         <nav className="st-schede" aria-label="Sezioni">
           {SCHEDE.map(([id, nome]) => (
@@ -119,16 +148,16 @@ export default function Studio() {
               }}
             >
               {nome}
-              {id === 'galleria' && attesi.length > 0 && <span className="st-contatore"> {attesi.length} in corso</span>}
+              {id === 'crea' && attesi.length > 0 && <span className="st-contatore">{attesi.length}</span>}
             </a>
           ))}
         </nav>
         <p className="st-spesa" title="Somma delle stime delle generazioni riuscite o in corso">
-          Spesa stimata <strong>{usd(spesa) || '$0.00'}</strong>
+          Spesi <strong>{usd(spesa) || '$0.00'}</strong>
         </p>
       </header>
 
-      <main className="st-corpo">
+      <main className={`st-corpo st-corpo--${scheda}`}>
         {errore && <p className="st-avviso st-errore">{errore}</p>}
         {catalogo && !catalogo.chiave && (
           <div className="st-avviso">
@@ -140,19 +169,19 @@ export default function Studio() {
             <p>Poi riavvia npm run dev. La chiave resta sul Mac: il browser non la vede mai.</p>
           </div>
         )}
-        {!catalogo && !errore && <p className="st-aiuto">Carico il catalogo…</p>}
+        {!catalogo && !errore && <p className="st-aiuto st-carico">Carico il catalogo…</p>}
         {catalogo && scheda === 'crea' && (
           <Crea
             catalogo={catalogo}
             assets={assets}
-            onNuovo={(a) => setAssets((prima) => [a, ...prima])}
+            onNuovo={nuovo}
             bozza={bozza}
             onBozzaUsata={bozzaUsata}
             azioni={azioni}
             onVaiA={vaiA}
+            onSopraGenera={setSopraGenera}
           />
         )}
-        {catalogo && scheda === 'galleria' && <Galleria assets={assets} azioni={azioni} onVaiA={vaiA} />}
         {catalogo && scheda === 'modelli' && <Modelli catalogo={catalogo} onCambia={cambiaVisibili} />}
         {scheda === 'scontorna' && (
           <Suspense fallback={<p className="st-aiuto">Carico lo scontorno…</p>}>

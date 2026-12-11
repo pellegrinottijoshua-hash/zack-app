@@ -4,6 +4,8 @@
  * La chiave sta solo qui, nel server locale. Il browser non la vede mai, e i
  * messaggi d'errore vengono ripuliti prima di uscire.
  */
+import { prezzoDaListino } from './prezzo.js';
+
 export const BASE = 'https://api.higgsfield.ai';
 
 function errore(code, message, statusCode) {
@@ -60,11 +62,18 @@ export function creaClient({ credenziali, fetch: f = globalThis.fetch, base = BA
   }
 
   return {
+    /**
+     * `{ usd, listino }`. Le immagini tornano a cifra; i video tornano col
+     * listino al secondo, e il conto lo fa `prezzoDaListino`. Se il conto non
+     * si può fare, `usd` è null e resta il listino da mostrare.
+     */
     async stima(modello, parametri) {
-      const { usd } = await chiama('POST', `estimate/${modello}`, parametri);
-      const n = Number(usd);
-      if (!Number.isFinite(n)) throw errore('stima', 'Higgsfield non ha dato un prezzo per questi parametri.', 502);
-      return n;
+      const json = await chiama('POST', `estimate/${modello}`, parametri);
+      const n = json.usd == null ? NaN : Number(json.usd);
+      if (Number.isFinite(n)) return { usd: n, listino: null };
+      const listino = typeof json.pricing_description === 'string' ? json.pricing_description : null;
+      if (!listino) throw errore('stima', 'Higgsfield non ha dato un prezzo per questi parametri.', 502);
+      return { usd: prezzoDaListino(listino, parametri), listino };
     },
 
     async genera(modello, parametri, chiaveIdem) {
