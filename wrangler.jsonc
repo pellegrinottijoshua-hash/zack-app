@@ -1,17 +1,18 @@
 {
-  // Dal 2026-12-09 il sito pubblico è di soli file statici: la home con lo
-  // scontorno gratis. Lo studio che genera con Higgsfield gira sul Mac di
-  // Joshua, col server locale che tiene la chiave; il Worker con conto,
-  // video e voce è nel tag `prima-di-higgsfield`.
-  //
-  // Il progetto su Cloudflare è del tipo unificato "Workers & Pages":
-  // `wrangler deploy` legge `assets.directory`. Senza `main` lo pubblica come
-  // Worker di soli asset.
+  // zack-app.com: la home con lo scontorno gratis e lo studio Higgsfield.
+  // Dal 2026-12-11 lo studio gira online: `worker/index.js` risponde su
+  // `/api/*`, gli asset generati stanno nel bucket R2 `zack-app-studio`, e
+  // ognuno entra con la sua chiave di Higgsfield (cookie HttpOnly).
+  // Sul Mac resta anche il server locale (`npm run dev`), con la chiave in .env.local.
   "name": "zack-app",
+  "main": "worker/index.js",
   "compatibility_date": "2026-08-27",
   "assets": {
-    "directory": "./dist"
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
   },
+  "r2_buckets": [{ "binding": "STUDIO", "bucket_name": "zack-app-studio" }],
   // Il dominio vero, dichiarato qui: senza, il Worker resta pubblicato ma
   // irraggiungibile ("No URLs enabled", misurato il 2026-08-27).
   "routes": [

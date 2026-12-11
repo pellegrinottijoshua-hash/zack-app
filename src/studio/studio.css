@@ -1775,3 +1775,71 @@ html body {
     padding: 16px;
   }
 }
+
+/* ─── l'ingresso online: la chiave di Higgsfield ────────────────────────── */
+
+.st-ingresso {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  max-width: 460px;
+  margin: 40px auto;
+  text-align: center;
+  animation: st-entra 0.5s var(--molla) both;
+}
+
+.st-ingresso video {
+  width: 180px;
+  border-radius: 24px;
+  background: #efe3cf;
+}
+
+.st-ingresso h1 {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.2;
+}
+
+.st-ingresso p {
+  margin: 0;
+  color: var(--grigio);
+}
+
+.st-ingresso a {
+  color: var(--inchiostro);
+  text-decoration-color: var(--oro);
+  text-underline-offset: 3px;
+}
+
+.st-ingresso form {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+}
+
+.st-ingresso label {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.st-ingresso input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--linea);
+  border-radius: var(--raggio);
+  background: var(--carta);
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+}
+
+.st-ingresso input:focus {
+  outline: none;
+  border-color: var(--inchiostro);
+  box-shadow: 0 0 0 3px rgba(196, 163, 90, 0.28);
+}
+
+.st-esci {
+  margin-left: 14px;
+  font-size: 13px;
+  color: var(--grigio);
+}

@@ -1,4 +1,4 @@
-/** Le chiamate al server locale. Ogni errore porta il messaggio del server. */
+/** Le chiamate al server (locale sul Mac, il Worker online). Ogni errore porta il messaggio del server. */
 async function chiama(url, init) {
   const res = await fetch(url, init);
   const json = await res.json().catch(() => ({}));
@@ -18,6 +18,8 @@ const json = (metodo, corpo) => ({
 
 export const api = {
   catalogo: () => chiama('/api/hf/catalogo'),
+  entra: (chiave) => chiama('/api/hf/chiave', json('POST', { chiave })),
+  esci: () => chiama('/api/hf/chiave', { method: 'DELETE' }),
   preferenze: (visibili) => chiama('/api/hf/preferenze', json('PUT', { visibili })),
   stima: (modello, parametri) => chiama('/api/hf/stima', json('POST', { modello, parametri })),
   genera: (corpo) => chiama('/api/hf/genera', json('POST', corpo)),

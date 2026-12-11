@@ -3,6 +3,7 @@ import { api, fileUrl, usd } from './api.js';
 import Crea from './Crea.jsx';
 import Modelli from './Modelli.jsx';
 import Occhi from './Occhi.jsx';
+import Ingresso from './Ingresso.jsx';
 
 // Lo scontorno porta con sé il modello ONNX e il foglio della home: si carica
 // solo quando si apre la sua scheda.
@@ -44,14 +45,28 @@ export default function Studio() {
     tLampo.current = setTimeout(() => setLampo(null), ms);
   }, []);
 
-  useEffect(() => {
-    Promise.all([api.catalogo(), api.galleria()])
-      .then(([c, g]) => {
-        setCatalogo(c);
-        setAssets(g);
-      })
-      .catch(() => setErrore('Il server locale non risponde. Avvialo con npm run dev, poi ricarica.'));
+  const carica = useCallback(async () => {
+    try {
+      const c = await api.catalogo();
+      setErrore('');
+      setCatalogo(c);
+      setAssets(c.chiave ? await api.galleria() : []);
+    } catch {
+      setErrore(
+        location.hostname === 'localhost' || location.hostname === '127.0.0.1'
+          ? 'Il server locale non risponde. Avvialo con npm run dev, poi ricarica.'
+          : 'Lo studio non risponde. Riprova tra poco.',
+      );
+    }
   }, []);
+  useEffect(() => {
+    carica();
+  }, [carica]);
+  const esci = useCallback(async () => {
+    await api.esci().catch(() => {});
+    setCatalogo(null);
+    carica();
+  }, [carica]);
 
   useEffect(() => {
     const segui = () => setScheda(schedaDaIndirizzo());
@@ -67,6 +82,8 @@ export default function Studio() {
   // Le generazioni aperte si seguono da qui, per tutte le schede insieme.
   const attesi = useMemo(() => assets.filter((a) => IN_ATTESA.has(a.stato)), [assets]);
   const chiave = Boolean(catalogo?.chiave);
+  // Online senza chiave si vede solo l'ingresso.
+  const pronto = Boolean(catalogo && (catalogo.chiave || !catalogo.online));
   useEffect(() => {
     // Senza chiave non si può chiedere niente a Higgsfield: si aspetta il riavvio.
     if (!attesi.length || !chiave) return;
@@ -155,11 +172,17 @@ export default function Studio() {
         <p className="st-spesa" title="Somma delle stime delle generazioni riuscite o in corso">
           Spesi <strong>{usd(spesa) || '$0.00'}</strong>
         </p>
+        {catalogo?.online && catalogo.chiave && (
+          <button type="button" className="st-link st-esci" onClick={esci} title="Togli la chiave da questo browser">
+            Esci
+          </button>
+        )}
       </header>
 
       <main className={`st-corpo st-corpo--${scheda}`}>
         {errore && <p className="st-avviso st-errore">{errore}</p>}
-        {catalogo && !catalogo.chiave && (
+        {catalogo && !catalogo.chiave && catalogo.online && <Ingresso onEntrato={carica} />}
+        {catalogo && !catalogo.chiave && !catalogo.online && (
           <div className="st-avviso">
             <p>
               <strong>Manca la chiave di Higgsfield.</strong> Creala su console.higgsfield.ai (API keys), poi scrivila nel file{' '}
@@ -170,7 +193,7 @@ export default function Studio() {
           </div>
         )}
         {!catalogo && !errore && <p className="st-aiuto st-carico">Carico il catalogo…</p>}
-        {catalogo && scheda === 'crea' && (
+        {pronto && scheda === 'crea' && (
           <Crea
             catalogo={catalogo}
             assets={assets}
@@ -182,7 +205,7 @@ export default function Studio() {
             onSopraGenera={setSopraGenera}
           />
         )}
-        {catalogo && scheda === 'modelli' && <Modelli catalogo={catalogo} onCambia={cambiaVisibili} />}
+        {pronto && scheda === 'modelli' && <Modelli catalogo={catalogo} onCambia={cambiaVisibili} />}
         {scheda === 'scontorna' && (
           <Suspense fallback={<p className="st-aiuto">Carico lo scontorno…</p>}>
             <Scontorna />
